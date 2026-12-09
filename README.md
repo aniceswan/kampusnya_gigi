@@ -28,7 +28,8 @@ berbata ekspos ("konsep Majapahit"). Di cakrawala: Arjuno–Welirang, Panderman,
 - Rupa gedung (`src/kampus/data/ub/looks.ts`): FILKOM menurut model Sketchfab gedung-gedungnya (hanya acuan,
   tidak disertakan), gedung baru FIA menurut foto berita; FEB, FH, FT, FBiPK, FPIK, FAST, FTAB, FK, Samantha
   Krida, Masjid Raden Patah, FISIP (A, B, C), FIB (A, B), Vokasi, Pascasarjana dan Rektorat menurut foto
-  Google Maps (hanya acuan, tidak disertakan). Menara bata berkubah emas di sisi Masjid Raden Patah. Letak tapak
+  Google Maps (hanya acuan, tidak disertakan); Perpustakaan, FKG, FIA, FT, FTAB, FBiPK, FAST, asrama, GLB,
+  Widyaloka dan gedung olahraga menurut foto berita, Flickr dan situs fakultas (hanya acuan, tidak disertakan). Menara bata berkubah emas di sisi Masjid Raden Patah. Letak tapak
   dicocokkan dengan citra satelit; pos jaga satu lantai, UB Sport Center setinggi aula olahraga.
 - Pohon (`src/kampus/trees.ts`): peneduh, trembesi, cemara, palem dan pohon berbunga, dengan bayangan.
 - Data peta: `python3 alat-ub/kampus.py` membaca `referensi/osm/ub.osm` (dari

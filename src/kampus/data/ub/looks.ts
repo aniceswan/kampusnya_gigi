@@ -23,16 +23,17 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // orange brick in grey stone frames stepped like a candi, a dark tajug roof; its minaret is the brick tower
   // with the golden dome ("menara" style, Google Maps photo)
   [/^Masjid Raden Patah/i, { style: "tajug", wall: [0xd0693f, 0xa14f2f], roof: 0x45484b, photo: "03 270925 Masjid Raden patah Universitas Brawijaya.jpg" }],
-  // the newer buildings in exposed red brick with white bands (the "Majapahit" concept, Medcom 2022–2023)
-  [/^Gedung Layanan Bersama$/i, { style: "limas", wall: brick, roof: slate, band: 0xefe9dc, photo: "Universitas-Brawijaya-tampak-dari-atas.jpg" }],
+  // Gedung Layanan Bersama: a white office tower of ten floors, close white pilasters between deep windows,
+  // a dark stone podium and a flat dark overhanging roof (Flickr photo, via SkyscraperCity)
+  [/^Gedung Layanan Bersama$/i, { style: "modern", levels: 10, wall: [0xf3f3f0, 0xc9c9c4], fins: true, photo: "Flickr: Gedung Layanan Bersama UB" }],
   // the Auditorium Brawijaya and the Gedung Entrepreneurship Terpadu (2021–2023): dark red exposed brick in a
   // deep grid of windows over a white base, "modern architecture from the local wisdom of Majapahit"
   // (medcom.id 2024; industry.co.id: opened by the Minister of Public Works); six floors and a semi-basement
   [/^(Gedung Tekno Enterpreneurship|Gedung Pandhita Majapahit)$/i,
     { style: "modern", levels: 6, wall: [0xa8443a, 0x7e2f28], band: 0xeeeae0, photo: "medcom.id: Padukan Arsitektur Modern dan Majapahit" }],
-  // Gedung Widyaloka, the convention hall: tan walls under a tall hipped roof with flared eaves (behind the
-  // clock tower in "MonumenTuguUB.jpg")
-  [/Widyaloka/i, { style: "limas", levels: 4, wall: [0xdcc196, 0xad946d], roof: 0x77736e, photo: "MonumenTuguUB.jpg" }],
+  // Gedung Widyaloka, the convention hall: white walls on tall round columns, long dark window bands, a high
+  // gabled canopy over the great stair (Flickr UB 2010; "MonumenTuguUB.jpg")
+  [/Widyaloka/i, { style: "limas", levels: 4, wall: [0xf4f4f1, 0xcacac5], roof: 0x77736e, photo: "Flickr ub_pictures: Widyaloka; MonumenTuguUB.jpg" }],
   // Gedung Dekanat FT: a cream tower under a tall roof in tiers of brown tiles, its spire, between low halls
   // under great steep hipped roofs of the same tiles (drone photos on Google Maps, Nov 2023)
   [/^FT Dekanat$/i, { style: "limas", wall: [0xf4eee2, 0xcbc3b2], roof: 0x8f5f4c, tiers: 2, spire: true, photo: "Google Maps: Fakultas Teknik UB (Nov 2023)" }],
@@ -87,11 +88,47 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // FK, Gedung GPB: a white tower of twelve floors with grey-blue piers under a dark brown hipped roof
   // (Google Maps 2020)
   [/^FK GPB$/i, { style: "limas", levels: 12, wall: [0xeef1f4, 0xbcc5cf], band: 0x7f93a8, roof: 0x4a3d36, photo: "Google Maps: Fakultas Kedokteran UB (2020)" }],
+  // Perpustakaan: the old library two floors of pale grey and white under a long dark hipped roof, a portico
+  // on dark stone columns over a pool; the new wing (2009) five floors, its upper three in yellow-orange
+  // brick over two of dark stone (lpmkavling10.com, Flickr ub_pictures)
+  [/^Perpustakaan Brawijaya$/i, { style: "limas", levels: 2, wall: [0xe6e7e4, 0xb9bab6], roof: 0x4d4a48, photo: "lpmperspektif.com; lpmkavling10.com: Perpustakaan UB" }],
+  [/^Perpustakaan Gedung Baru$/i, { style: "limas", levels: 5, wall: [0xe2ad6a, 0xb8884f], floorBand: 0xf1efe9, roof: 0x4d4a48, photo: "Flickr ub_pictures: Perpustakaan UB" }],
+  // FKG: the lecture building seven floors of terracotta frames round grey panels, a strip of blue glass up
+  // the middle; the dental hospital (RSGM) a white box with a column of glass, flat-roofed
+  [/^FKG Kuliah$/i, { style: "limas", levels: 7, wall: [0xc8683f, 0x9c4f30], floorBand: 0xd4d1ca, roof: 0x3f4144, photo: "mokalmakiljaya.com: Gedung FKG UB (2023)" }],
+  [/^FKG RSGM$/i, { style: "modern", levels: 6, wall: [0xeee8db, 0xc5bdac], glassStrip: true, photo: "kanal24.co.id: RSGM UB" }],
+  // FIA: Gedung A four floors of cream with terracotta columns and a dark glass stair drum; Gedung B six
+  // floors of pale grey over a dark granite base; the Gelanggang Prestasi (2021) a wall of blue-grey glass
+  [/^FIA A$/i, { style: "limas", wall: [0xf2ead6, 0xc8bfa9], band: 0xb8583a, roof: 0x7a5a4c, photo: "Flickr ub_pictures: FIA" }],
+  [/^FIA B$/i, { style: "limas", levels: 6, wall: [0xe8e8e5, 0xbdbdb9], roof: 0x5a5c60, photo: "evatuljanah.blogspot.com (2012)" }],
+  [/^FIA Gelanggang Olahraga$/i, { style: "modern", wall: [0x9aaabb, 0x76879a], glassStrip: true, photo: "YouTube: UB Campus Tour FIA (2021)" }],
+  // FT: Industri six floors of cream and peach under a dark blue-grey pyramid; Pengairan A five floors of
+  // taupe with white bands under a purple-brown roof; Arsitektur white with terracotta panels and a wall of
+  // rough stone; Kimia A grey-white; Elektro 2 and the GBE cream with light blue bands, all under brown tiles
+  [/^FT Industri$/i, { style: "limas", levels: 6, wall: [0xf1e3cc, 0xc8b9a1], floorBand: 0xe5bf9b, roof: 0x48506a, tiers: 1, photo: "suryamalang.tribunnews.com; industri.ub.ac.id" }],
+  [/^FT Pengairan A$/i, { style: "limas", wall: [0xb9b2ab, 0x8f8982], floorBand: 0xeeeeea, roof: 0x5a4650, photo: "anakteknik.co.id: Teknik Pengairan" }],
+  [/^FT Arsitektur$/i, { style: "limas", wall: [0xf2efe8, 0xc9c5bc], band: 0xb5533a, roof: 0x8a4f3c, photo: "Flickr ub_pictures: Arsitektur (2010)" }],
+  [/^FT Kimia A$/i, { style: "limas", wall: [0xe4e7e8, 0xb8bcbe], roof: 0x7d5a48, photo: "YouTube: Teknik Kimia UB" }],
+  [/^FT (Elektro 2|C \(GBE\))$/i, { style: "limas", wall: [0xf3eee3, 0xc9c2b2], floorBand: 0x6fa8d6, roof: 0x8a5a48, photo: "Flickr ub_pictures: FT_Elektro_2" }],
+  // FTAB Gedung B: three long white floors with open galleries, brown tiles
+  [/^FTAB Gedung B$/i, { style: "limas", wall: [0xf2f1ec, 0xc8c7c1], roof: 0x7a5a4c, photo: "malangposcomedia.id: FTAB UB" }],
+  // FBiPK: BP cream-pink; Sosek cream with orange panels; Pasca white with orange panels, four floors
+  [/^FBiPK Gedung BP$/i, { style: "limas", wall: [0xf1e2d8, 0xc8b9b0], roof: 0x8a5e4d, photo: "ilhamnugrohosp.blogspot.com (2011)" }],
+  [/^FBiPK Gedung Sosek$/i, { style: "limas", wall: [0xf1e6c8, 0xc8bda1], floorBand: 0xd9773e, roof: 0x8a5e4d, photo: "YouTube: Sosek FP UB" }],
+  [/^FBiPK Gedung Pasca$/i, { style: "limas", levels: 4, wall: [0xf4f1ea, 0xcbc8c0], floorBand: 0xd9773e, roof: 0x5d5554, photo: "ayojakarta.com; YouTube: Pascasarjana FP UB" }],
+  // FAST: Gedung 2 two white floors under a dark grey hipped roof; the Pascasarjana (2023) five floors of white
+  // with navy lattice panels either side of a glass bay
+  [/^FAST Gedung 2$/i, { style: "limas", levels: 2, wall: [0xf2f2ef, 0xc8c8c3], roof: 0x55575c, photo: "timesindonesia.co.id: Fapet UB" }],
+  [/^FAST Gedung Pascasarjana$/i, { style: "modern", levels: 5, wall: [0xf4f4f2, 0xcacac6], band: 0x27407e, glassStrip: true, photo: "YouTube: Profil Fakultas Peternakan UB (2021)" }],
+  // Asrama (Griya Brawijaya): four white floors in a slate-blue grid, flat roofs
+  [/^Asrama UB [A-D]$/i, { style: "modern", levels: 4, wall: [0xeeeeea, 0xc4c4bf], floorBand: 0x8296ad, photo: "radarmalang.jawapos.com: Asrama UB" }],
+  // GOR Pertamina: white and grey under a low grey metal roof, a deep porch with a maroon fascia
+  [/^Gedung Olahraga Pertamina/i, { style: "limas", wall: [0xeeece6, 0xc5c2ba], band: 0x8e2f2f, roof: 0x9a9da0, photo: "Flickr ub_pictures: GOR Pertamina" }],
   // the rest of FT, FK and FBiPK under brown tiles, as in the drone photos
   [/^(?!.*Mushola)(FT |FK |Kedokteran|Fakultas Kedokteran|FBiPK)/i, { style: "limas", wall: [0xf3eee3, 0xc9c2b2], roof: 0x8a5e4d, photo: "Google Maps: Fakultas Teknik UB (Nov 2023)" }],
   // guard posts at the gates: one storey, not the campus default of three
   [/^Pos /i, { style: "limas", levels: 1, photo: "satellite imagery (Esri)" }],
-  // UB Sport Center: a sports hall some 12 m high under a grey metal roof (satellite imagery)
-  [/^UB Sport Center$/i, { style: "datar", levels: 3, wall: [0xe6e6e2, 0xb9b9b4], roof: 0x8d9094, photo: "satellite imagery (Esri)" }],
+  // UB Sport Center (Sport Club House Pertamina–UB): a grey hall some 12 m high under a grey metal roof
+  [/^UB Sport Center$/i, { style: "datar", levels: 3, wall: [0xd8d9da, 0xaeafb0], roof: 0x8d9094, photo: "malang.disway.id: UB Sport Center; satellite imagery" }],
   [/^Samantha Krida/i, { style: "limas", levels: 3, wall: [0xeeece6, 0xc6c3ba], roof: 0x4b4d52, tiers: 1, photo: "Universitas-Brawijaya-tampak-dari-atas.jpg" }]
 ]
