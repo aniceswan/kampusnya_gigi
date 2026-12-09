@@ -76,6 +76,8 @@ test("Universitas Brawijaya: the clock tower in the Bundaran, the goddess before
   const { ubLandmarks } = await import("../src/kampus/sites/ub-landmarks.ts")
   // the clock (OSM amenity=clock) and the monument on the Jl. Veteran island are kept clear
   assert.ok(ubLandmarks.clear(-5, -77) && ubLandmarks.clear(-123, -490) && ubLandmarks.clear(-128, -450))
+  // the "I ♥ UB" sign on the edge of Lapangan Rektorat
+  assert.ok(ubLandmarks.clear(-34, -66))
   // the split brick gate either side of the road in, before the canopy
   assert.ok(ubLandmarks.clear(-143, -465.5) && ubLandmarks.clear(-113, -465.5))
   const trees = plantTrees(campus)
@@ -88,4 +90,13 @@ test("Universitas Brawijaya: the clock tower in the Bundaran, the goddess before
   // the open lawn of Lapangan Rektorat
   const lawn = campus.data.areas.find((a) => a.n === "Lapangan Rektorat UB")!
   assert.equal(lawn.k, "lapangan")
+})
+
+test("Universitas Brawijaya: FILKOM under orange tiles, the new FIA white and twelve floors, the Faculty of Law red", () => {
+  assert.equal(named(/^FILKOM F$/)!.look?.roof, 0xc0643c)
+  const fia = named(/^FIA E$/)!
+  assert.equal(fia.levels, 12)
+  assert.equal(fia.style, "modern")
+  assert.equal(named(/^Fakultas Hukum Gedung C$/)!.levels, 10)
+  assert.equal(named(/^Fakultas Hukum Gedung A$/)!.look?.wall?.[0], 0xb9483b)
 })

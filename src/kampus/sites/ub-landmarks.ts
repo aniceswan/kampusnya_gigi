@@ -32,11 +32,14 @@ const veteran = { inLane: -132.8, outLane: -123.8, bar: -435.6, y0: -457, y1: -4
 const statue = { x: -123, y: -490 }
 /** The split brick gate before the canopy: the halves' inner faces either side of the road in. */
 const gapura = { x: -128, y: -465.5, half: 13 }
+/** The "I ♥ UB" sign on the eastern edge of Lapangan Rektorat, read from the Bundaran. */
+const love = { x: -34, y: -66 }
 const candi = { x: -237, y: 559 }
 
 const clearings: ReadonlyArray<(x: number, y: number) => boolean> = [
   (x, y) => Math.hypot(x - bundaran.x, y - bundaran.y) < bundaran.r + 1,
   (x, y) => Math.hypot(x - rektoratFlag.x, y - rektoratFlag.y) < 3,
+  (x, y) => Math.abs(x - love.x) < 4 && Math.abs(y - love.y) < 7,
   (x, y) => x > -149 && x < -106 && y > -472 && y < -430,
   (x, y) => Math.hypot(x - statue.x, y - statue.y) < 5,
   (x, y) => Math.hypot(x - candi.x, y - candi.y) < 5
@@ -53,6 +56,7 @@ export const ubLandmarks = {
     for (const s of [-1, 1] as const) candiBentar(tile(gapura.x + s * gapura.half, gapura.y), gapura.x + s * gapura.half, s)
     raja(tile(statue.x, statue.y))
     lettering(tile(bundaran.x, bundaran.y + 12))
+    loveUB(tile(love.x, love.y))
     ketawanggede(tile(candi.x, candi.y))
   }
 }
@@ -196,28 +200,64 @@ const font: Readonly<Record<string, ReadonlyArray<ReadonlyArray<readonly [number
  * edge and facing out, so it reads left to right from the FEB side (the first letter at the east end).
  */
 function lettering(d: Drawing) {
-  const { text, R, h, step, span } = letters, stroke = 0.19, z0 = 0.34
+  const { text, R, h, step, span } = letters
   for (let i = 0; i < text.length; i++) {
-    const glyph = font[text[i]!]
-    if (!glyph) continue
     const t = Math.PI / 2 - span / 2 + (i * step) / R
-    const nx = Math.cos(t), ny = Math.sin(t), tx = -ny, ty = nx
-    const cx = bundaran.x + nx * R, cy = bundaran.y + ny * R
-    const at = (u: number, z: number, off: number) => P(cx + tx * u + nx * off, cy + ty * u + ny * off, z)
-    for (const line of glyph)
-      for (let k = 0; k + 1 < line.length; k++) {
-        const [a, b] = [line[k]!, line[k + 1]!]
-        const au = (a[0] - 0.35) * h, az = z0 + a[1] * h, bu = (b[0] - 0.35) * h, bz = z0 + b[1] * h
-        const l = Math.hypot(bu - au, bz - az), du = (bu - au) / l, dz = (bz - az) / l
-        const e = stroke / 2, pu = -dz * e, pz = du * e
-        const quad = (off: number) => [
-          at(au - du * e + pu, az - dz * e + pz, off), at(bu + du * e + pu, bz + dz * e + pz, off),
-          at(bu + du * e - pu, bz + dz * e - pz, off), at(au - du * e - pu, az - dz * e - pz, off)
-        ]
-        both(d, quad(0.07), 0x2a4fc4, 0)
-        both(d, quad(-0.07), 0x1c3a96, 0)
-      }
+    const nx = Math.cos(t), ny = Math.sin(t)
+    letter(d, text[i]!, bundaran.x + nx * R, bundaran.y + ny * R, -ny, nx, 0.34, h, 0.19, 0.07, 0x2a4fc4, 0x1c3a96)
   }
+}
+
+/**
+ * One block letter standing upright, centred on (x, y), its reading direction (tx, ty) and its face out
+ * along (ty, -tx): a front and a back face `depth` apart, each stroke a quad.
+ */
+function letter(d: Drawing, ch: string, x: number, y: number, tx: number, ty: number, z0: number, h: number, stroke: number, depth: number, front: number, back: number) {
+  const glyph = font[ch]
+  if (!glyph) return
+  const nx = ty, ny = -tx
+  const at = (u: number, z: number, off: number) => P(x + tx * u + nx * off, y + ty * u + ny * off, z)
+  for (const line of glyph)
+    for (let k = 0; k + 1 < line.length; k++) {
+      const [a, b] = [line[k]!, line[k + 1]!]
+      const au = (a[0] - 0.35) * h, az = z0 + a[1] * h, bu = (b[0] - 0.35) * h, bz = z0 + b[1] * h
+      const l = Math.hypot(bu - au, bz - az), du = (bu - au) / l, dz = (bz - az) / l
+      const e = stroke / 2, pu = -dz * e, pz = du * e
+      const quad = (off: number) => [
+        at(au - du * e + pu, az - dz * e + pz, off), at(bu + du * e + pu, bz + dz * e + pz, off),
+        at(bu + du * e - pu, bz + dz * e - pz, off), at(au - du * e - pu, az - dz * e - pz, off)
+      ]
+      both(d, quad(depth), front, 0)
+      both(d, quad(-depth), back, 0)
+    }
+}
+
+// ------------------------------------------------------------------ "I ♥ UB"
+
+/**
+ * Tanda "I ♥ UB" berhuruf logam perak setinggi orang, hatinya cakram biru berlambang emas UB, di atas alas
+ * abu rendah di rumput (foto Wikipedia "Universitas Brawijaya"); letaknya di tepi timur Lapangan Rektorat,
+ * menghadap Bundaran dengan Rektorat beratap tumpang di belakangnya (perkiraan dari foto itu).
+ */
+function loveUB(d: Drawing) {
+  const { x, y } = love
+  // read from the east, so left to right is south to north
+  const tx = 0, ty = 1, h = 1.9, silver = 0xcfd3d6, shade = 0x9a9fa4
+  box(d, x - 0.7, x + 0.7, y - 4.4, y + 4.4, 0, 0.35, 0x8e8c86, 0.8)
+  letter(d, "I", x, y - 3.2, tx, ty, 0.35, h, 0.42, 0.18, silver, shade)
+  // the emblem in place of the heart: a blue disc, a gold ring and the gold figure
+  const disc = (r: number, off: number) => Array.from({ length: 20 }, (_, i) => {
+    const a = (i / 20) * Math.PI * 2
+    return P(x + off, y - 1.3 + Math.cos(a) * r, 0.35 + h / 2 + Math.sin(a) * r)
+  })
+  both(d, disc(1.05, 0.12), 0x1f3f95, 0.8)
+  both(d, disc(1.05, -0.12), 0x1f3f95, 0.8)
+  both(d, disc(0.78, 0.16), 0xd2a943, 0)
+  both(d, disc(0.66, 0.18), 0x1f3f95, 0)
+  box(d, x + 0.18, x + 0.2, y - 1.45, y - 1.15, 0.35 + h / 2 - 0.45, 0.35 + h / 2 + 0.4, 0xd2a943, 0)
+  box(d, x - 0.15, x + 0.15, y - 1.5, y - 1.1, 0.35, 0.35 + h / 2 - 1.05, 0x8e8c86, 0.6)
+  letter(d, "U", x, y + 0.75, tx, ty, 0.35, h, 0.42, 0.18, silver, shade)
+  letter(d, "B", x, y + 2.85, tx, ty, 0.35, h, 0.42, 0.18, silver, shade)
 }
 
 // ------------------------------------------------------------------ Raden Wijaya

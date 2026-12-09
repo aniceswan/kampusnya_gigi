@@ -22,7 +22,10 @@ berbata ekspos ("konsep Majapahit"). Di cakrawala: Arjuno–Welirang, Panderman,
   Bundaran Tugu UB dengan tugu jam hitam berlentera emas, kolam dan taman bunganya; tiang bendera di
   Lapangan Rektorat; tulisan biru "UNIVERSITAS BRAWIJAYA" di tepi utara Bundaran; Gerbang Veteran dengan
   gapura bata terbelah (candi bentar, meniru Wringin Lawang), kanopi, pos jaga, palang pintu, dan arca
-  Raden Wijaya diapit dua dewi di pulau Jl. Veteran; Candi Ketawanggede. Menara bata berkubah emas di sisi Masjid Raden Patah.
+  Raden Wijaya diapit dua dewi di pulau Jl. Veteran; tanda "I ♥ UB" di tepi Lapangan Rektorat (letaknya
+  perkiraan); Candi Ketawanggede.
+- Rupa gedung (`src/kampus/data/ub/looks.ts`): FILKOM menurut model Sketchfab gedung-gedungnya (hanya acuan,
+  tidak disertakan), gedung baru FIA dan Fakultas Hukum menurut foto dan berita. Menara bata berkubah emas di sisi Masjid Raden Patah.
 - Pohon (`src/kampus/trees.ts`): peneduh, trembesi, cemara, palem dan pohon berbunga, dengan bayangan.
 - Data peta: `python3 alat-ub/kampus.py` membaca `referensi/osm/ub.osm` (dari
   `https://api.openstreetmap.org/api/0.6/map?bbox=112.6075,-7.9595,112.6215,-7.9443`) dan menulis
