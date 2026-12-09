@@ -509,6 +509,11 @@ function limas(d: Drawing, b: Building, doorAt?: Door) {
   const floors = floorsOf(b), fk = Math.min(1, floorStep(b) / b.storey)
   windows(d, ring, floors, { w: 1.6, pitch: 2.8, sill: 0.95 * fk, head: 2.6 * fk, color: glass, band: true })
   for (const f of floors.slice(1)) d.line([...ring, ring[0]!].map(([x, y]) => P(x, y, f)), 0.6, ink, 0.45)
+  // a band of colour under each floor's windows (the white frame of FEB, the red of the Faculty of Law)
+  if (look?.floorBand) {
+    const out = insetRing(ring, -0.1), dark = mix(look.floorBand, 0x000000, 0.2)
+    for (const f of floors.slice(1)) walls(d, out, f - 0.45, f + 0.7 * fk, [look.floorBand, dark], 0.5)
+  }
   if (look?.band) walls(d, ring, b.eave - Math.min(2.4, floorStep(b) * 0.7), b.eave, [look.band, mix(look.band, 0x000000, 0.18)], 0.6)
   if (doorAt) door(d, ring, doorAt.at, 2.4, 2.7, b.base)
   flat(d, ring, b.eave, 0xd8d3c6, 0)

@@ -15,8 +15,9 @@
  *   gerbang.jpg", "02 270925 …"); di kedua sisi jalan masuknya gapura bata terbelah (candi bentar) di atas
  *   alas batu abu yang meniru Gapura Wringin Lawang Majapahit (foto Wikipedia "GapuraGerbangUB.jpg";
  *   Radar Malang: "gerbang utama disambut dengan gapura bata seperti kerajaan");
- * - tulisan "UNIVERSITAS BRAWIJAYA" berhuruf biru besar di tepi utara Bundaran, terbaca dari arah FEB dengan
- *   tugu jam dan menara FILKOM di belakangnya (foto grid.id 2023, "kuota jalur mandiri UB");
+ * - tulisan "UNIVERSITAS BRAWIJAYA" berhuruf biru besar di atas pagar tanaman di tepi selatan Bundaran,
+ *   terbaca dari selatan dengan tugu jam dan menara FEB di belakangnya (foto Google Maps "Slamet Riyadi",
+ *   Des 2017; detik.com; grid.id 2023);
  * - Candi Ketawanggede (`historic=archaeological_site`): batu-batu purbakala (yoni dan balok batu) di bawah
  *   cungkup kecil 5 × 5 m (jpnn.com, "Ditemukan Situs Ketawang Gede", 2012).
  */
@@ -55,7 +56,7 @@ export const ubLandmarks = {
     veteranGate(tile(-128, -450))
     for (const s of [-1, 1] as const) candiBentar(tile(gapura.x + s * gapura.half, gapura.y), gapura.x + s * gapura.half, s)
     raja(tile(statue.x, statue.y))
-    lettering(tile(bundaran.x, bundaran.y + 12))
+    lettering(tile(bundaran.x, bundaran.y - 12))
     loveUB(tile(love.x, love.y))
     ketawanggede(tile(candi.x, candi.y))
   }
@@ -77,12 +78,12 @@ function roundabout(d: Drawing) {
   // (where the blue letters stand, a low clipped hedge behind them instead)
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * Math.PI * 2, rr = r - 2.2
-    if (Math.abs(a - Math.PI / 2) < letters.span / 2 + 0.15) continue
+    if (Math.abs(a - letters.at) < letters.span / 2 + 0.15) continue
     const c = i % 3 === 0 ? 0xc9b94a : i % 3 === 1 ? 0xb5473d : 0x6f9a3c
     d.ellipsoid((x + Math.cos(a) * rr) / CELL_M, -(y + Math.sin(a) * rr) / CELL_M, 0.45 * PX, 1.25 / CELL_M, 1.25 / CELL_M, 0.5 * PX, c, 0.6, undefined, 8)
   }
   for (let i = 0; i <= 26; i++) {
-    const a = Math.PI / 2 - letters.span / 2 - 0.1 + (i / 26) * (letters.span + 0.2), rr = letters.R - 1.1
+    const a = letters.at - letters.span / 2 - 0.1 + (i / 26) * (letters.span + 0.2), rr = letters.R - 1.1
     d.ellipsoid((x + Math.cos(a) * rr) / CELL_M, -(y + Math.sin(a) * rr) / CELL_M, 0.3 * PX, 0.62 / CELL_M, 0.62 / CELL_M, 0.42 * PX, i % 2 ? 0x5f8a3a : 0x6b9741, 0.5, undefined, 6)
   }
   // golden lamps like small candi on the paved ring
@@ -175,7 +176,8 @@ function candiBentar(d: Drawing, xi: number, s: -1 | 1) {
 
 const letters = (() => {
   const text = "UNIVERSITAS BRAWIJAYA", R = bundaran.r - 2.2, step = 1.14
-  return { text, R, h: 1.05, step, span: ((text.length - 1) * step) / R }
+  // centred on the south of the ring (angles from east, counter-clockwise; the mounds count from 0 to 2π)
+  return { text, R, h: 1.05, step, span: ((text.length - 1) * step) / R, at: (3 * Math.PI) / 2 }
 })()
 
 /** Huruf balok garis tunggal, tinggi 1 dan lebar 0,7: garis-garis tiap huruf. */
@@ -196,13 +198,13 @@ const font: Readonly<Record<string, ReadonlyArray<ReadonlyArray<readonly [number
 }
 
 /**
- * "UNIVERSITAS BRAWIJAYA" in big blue block letters on the lawn ring of the Bundaran, along its northern
- * edge and facing out, so it reads left to right from the FEB side (the first letter at the east end).
+ * "UNIVERSITAS BRAWIJAYA" in big blue block letters on the lawn ring of the Bundaran, along its southern
+ * edge and facing out, so it reads left to right from the south with FEB behind (the first letter at the west).
  */
 function lettering(d: Drawing) {
   const { text, R, h, step, span } = letters
   for (let i = 0; i < text.length; i++) {
-    const t = Math.PI / 2 - span / 2 + (i * step) / R
+    const t = letters.at - span / 2 + (i * step) / R
     const nx = Math.cos(t), ny = Math.sin(t)
     letter(d, text[i]!, bundaran.x + nx * R, bundaran.y + ny * R, -ny, nx, 0.34, h, 0.19, 0.07, 0x2a4fc4, 0x1c3a96)
   }

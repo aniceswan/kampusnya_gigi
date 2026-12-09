@@ -92,11 +92,21 @@ test("Universitas Brawijaya: the clock tower in the Bundaran, the goddess before
   assert.equal(lawn.k, "lapangan")
 })
 
-test("Universitas Brawijaya: FILKOM under orange tiles, the new FIA white and twelve floors, the Faculty of Law red", () => {
+test("Universitas Brawijaya: FILKOM under orange tiles, the new FIA white and twelve floors, the Faculty of Law in red bands", () => {
   assert.equal(named(/^FILKOM F$/)!.look?.roof, 0xc0643c)
   const fia = named(/^FIA E$/)!
   assert.equal(fia.levels, 12)
   assert.equal(fia.style, "modern")
   assert.equal(named(/^Fakultas Hukum Gedung C$/)!.levels, 10)
-  assert.equal(named(/^Fakultas Hukum Gedung A$/)!.look?.wall?.[0], 0xb9483b)
+  assert.equal(named(/^Fakultas Hukum Gedung A$/)!.look?.floorBand, 0xb3525b)
+})
+
+test("Universitas Brawijaya: the faculties after the Google Maps photos, the mushollas keep their roofs", () => {
+  const feb = named(/^FEB Gedung Utama$/)!
+  assert.equal(feb.levels, 12)
+  assert.ok(feb.top > 45 && feb.top < 70, `FEB ${feb.top} m`)
+  assert.equal(named(/^FK GPB$/)!.levels, 12)
+  assert.equal(named(/^FPIK Gedung B$/)!.levels, 10)
+  assert.equal(named(/^FT Dekanat$/)!.look?.tiers, 2)
+  for (const re of [/^FT Mushola$/, /^FBiPK Mushola$/]) assert.equal(named(re)!.style, "tajug", `${re}`)
 })
