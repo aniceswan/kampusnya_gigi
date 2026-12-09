@@ -96,7 +96,7 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // FKG: the lecture building seven floors of terracotta frames round grey panels, a strip of blue glass up
   // the middle; the dental hospital (RSGM) a white box with a column of glass, flat-roofed
   [/^FKG Kuliah$/i, { style: "limas", levels: 7, wall: [0xc8683f, 0x9c4f30], floorBand: 0xd4d1ca, roof: 0x3f4144, photo: "mokalmakiljaya.com: Gedung FKG UB (2023)" }],
-  [/^FKG RSGM$/i, { style: "modern", levels: 6, wall: [0xeee8db, 0xc5bdac], glassStrip: true, photo: "kanal24.co.id: RSGM UB" }],
+  [/^FKG RSGM$/i, { style: "modern", levels: 8, wall: [0xeee8db, 0xc5bdac], glassStrip: true, photo: "kanal24.co.id: RSGM UB" }],
   // FIA: Gedung A four floors of cream with terracotta columns and a dark glass stair drum; Gedung B six
   // floors of pale grey over a dark granite base; the Gelanggang Prestasi (2021) a wall of blue-grey glass
   [/^FIA A$/i, { style: "limas", wall: [0xf2ead6, 0xc8bfa9], band: 0xb8583a, roof: 0x7a5a4c, photo: "Flickr ub_pictures: FIA" }],
