@@ -93,7 +93,7 @@ test("Universitas Brawijaya: the clock tower in the Bundaran, the goddess before
 })
 
 test("Universitas Brawijaya: FILKOM under orange tiles, the new FIA white and twelve floors, the Faculty of Law in red bands", () => {
-  assert.equal(named(/^FILKOM F$/)!.look?.roof, 0xc0643c)
+  assert.equal(named(/^FILKOM G$/)!.look?.roof, 0xc0643c)
   const fia = named(/^FIA E$/)!
   assert.equal(fia.levels, 12)
   assert.equal(fia.style, "modern")

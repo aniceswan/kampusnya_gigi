@@ -16,7 +16,8 @@ export const campusLook: Look = { style: "limas", wall: cream, roof: slate, phot
 export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // the tower facing Lapangan Rektorat: seven office floors, a meeting floor and a utility floor, about 40 m
   // (skripsi "Studi Implementasi Konsep Green Building pada Gedung Rektorat UB"), a roof in tiers and a spire
-  [/^Gedung Rektorat$/i, { style: "limas", levels: 9, wall: cream, roof: slate, tiers: 3, spire: true, photo: "BundaranrektoratUB.jpg (id.wikipedia)" }],
+  // white walls with terracotta piers up the tower (drone video "Brawijaya University Malang 2025", YouTube)
+  [/^Gedung Rektorat$/i, { style: "limas", levels: 9, wall: [0xf3e6dc, 0xc9b8aa], band: 0xc46e4c, roof: slate, tiers: 3, spire: true, photo: "BundaranrektoratUB.jpg (id.wikipedia); drone video 2025" }],
   [/^Gedung Rektorat (Lama|Junction)/i, { style: "limas", wall: cream, roof: slate, photo: "Universitas-Brawijaya-tampak-dari-atas.jpg" }],
   // orange brick in grey stone frames stepped like a candi, a dark tajug roof; its minaret is the brick tower
   // with the golden dome ("menara" style, Google Maps photo)
@@ -44,7 +45,8 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // tower of 12 floors under an orange tile hip roof edged in navy; A, G and the extension under orange tiles;
   // Gedung H and the CC under navy blue roofs. Thirteen floors with the roof floor ("10 Gedung Tertinggi di Kota
   // Malang", 2017)
-  [/^FILKOM F$/i, { style: "limas", wall: cream, roof: 0xc0643c, band: 0x34406a, photo: "Sketchfab: Gedung F - FILKOM (Tom Gustin)" }],
+  // Gedung F now under a dark navy roof over cream-yellow walls (drone video 2025; orange in the 2021 model)
+  [/^FILKOM F$/i, { style: "limas", wall: [0xefe2b6, 0xc6b88e], roof: 0x3a4258, band: 0x34406a, photo: "drone video 2025; Sketchfab: Gedung F - FILKOM" }],
   [/^FILKOM (A|G|Ext\.)$/i, { style: "limas", wall: cream, roof: 0xc0643c, photo: "Sketchfab: Gedung A, G - FILKOM (Tom Gustin)" }],
   [/^FILKOM H$/i, { style: "limas", wall: cream, roof: 0x36426c, photo: "Sketchfab: Gedung H - FILKOM (Tom Gustin)" }],
   // the new FIA building (2015–2017): twelve floors, white, square dark windows, a strip of blue glass up the
