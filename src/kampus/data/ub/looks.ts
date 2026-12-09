@@ -16,8 +16,9 @@ export const campusLook: Look = { style: "limas", wall: cream, roof: slate, phot
 export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // the tower facing Lapangan Rektorat: seven office floors, a meeting floor and a utility floor, about 40 m
   // (skripsi "Studi Implementasi Konsep Green Building pada Gedung Rektorat UB"), a roof in tiers and a spire
-  // white walls with terracotta piers up the tower (drone video "Brawijaya University Malang 2025", YouTube)
-  [/^Gedung Rektorat$/i, { style: "limas", levels: 9, wall: [0xf3e6dc, 0xc9b8aa], band: 0xc46e4c, roof: slate, tiers: 3, spire: true, photo: "BundaranrektoratUB.jpg (id.wikipedia); drone video 2025" }],
+  // white walls under dark brown tiles in tiers and an antenna mast (Google Maps photo from the roof of FIB
+  // Gedung A, Nov 2019; "BundaranrektoratUB.jpg")
+  [/^Gedung Rektorat$/i, { style: "limas", levels: 9, wall: [0xf3f2ed, 0xc9c7c0], roof: 0x5b4a44, tiers: 3, spire: true, photo: "Google Maps: from FIB Gedung A (2019); BundaranrektoratUB.jpg" }],
   [/^Gedung Rektorat (Lama|Junction)/i, { style: "limas", wall: cream, roof: slate, photo: "Universitas-Brawijaya-tampak-dari-atas.jpg" }],
   // orange brick in grey stone frames stepped like a candi, a dark tajug roof; its minaret is the brick tower
   // with the golden dome ("menara" style, Google Maps photo)
@@ -35,7 +36,21 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // Gedung Dekanat FT: a cream tower under a tall roof in tiers of brown tiles, its spire, between low halls
   // under great steep hipped roofs of the same tiles (drone photos on Google Maps, Nov 2023)
   [/^FT Dekanat$/i, { style: "limas", wall: [0xf4eee2, 0xcbc3b2], roof: 0x8f5f4c, tiers: 2, spire: true, photo: "Google Maps: Fakultas Teknik UB (Nov 2023)" }],
-  [/^FISIP Gedung/i, { style: "modern", wall: [0xeeeae0, 0xc4bfb2], photo: "Gedung C FISIP Universitas Brawijaya 1.jpg" }],
+  // FISIP A and B: cream walls, bright orange panels and grey piers over a grey stone base, deep eaves and a
+  // dark brown pyramid roof (Google Maps; FISIP UB); C, the newest: pale walls in mauve frames and glass under
+  // a dark brown hipped roof, nine floors (fisip.ub.ac.id); the junction between them grey-blue
+  [/^FISIP Gedung (A|B)$/i, { style: "limas", wall: [0xf2e9c9, 0xc9c0a0], floorBand: 0xee7a2e, band: 0x7d8087, roof: 0x5a4a44, photo: "Google Maps: FISIP UB Gedung A, B" }],
+  [/^FISIP Gedung C$/i, { style: "limas", levels: 9, wall: [0xf0e5e1, 0xc7b9b4], floorBand: 0x8e6b72, roof: 0x5a3e36, photo: "fisip.ub.ac.id; Google Maps: FISIP Gedung C (2022)" }],
+  [/^FISIP Gedung/i, { style: "modern", wall: [0x9ea7b6, 0x747c8b], photo: "Google Maps: FISIP UB" }],
+  // FIB: Gedung A a wide base of two floors with a tower stepping up under brown tile eaves; Gedung B round a
+  // courtyard, beige-pink concrete, three floors (Google Maps 2016, 2020)
+  [/^Fakultas Ilmu Budaya - Gedung A$/i, { style: "limas", levels: 6, wall: [0xeeeee9, 0xc3c3bd], roof: 0x6b5a52, tiers: 2, photo: "Google Maps: FIB Gedung A (2020)" }],
+  [/^Fakultas Ilmu Budaya - Gedung B$/i, { style: "limas", levels: 3, wall: [0xe9cdb9, 0xc0a593], roof: 0x6b5a52, photo: "Google Maps: FIB Gedung B (2016)" }],
+  // Fakultas Vokasi on Jl. Veteran: grey-beige concrete in deep dark grey frames (Google Maps 2022)
+  [/^(Vokasi UB|FV UB)/i, { style: "modern", wall: [0xd9d3c3, 0xaea897], floorBand: 0x5e6062, photo: "Google Maps: Fakultas Vokasi UB (2022)" }],
+  // Pascasarjana: cream walls with brick-red panels, a portico on stone columns, brown tiles (photo 2023)
+  [/^Sekolah Pascasarjana A$/i, { style: "limas", levels: 4, wall: [0xf2e7c9, 0xc8bd9f], floorBand: 0xc2593c, roof: 0x6e4e44, photo: "Pascasarjana UB (photo)" }],
+  [/^Sekolah Pascasarjana B$/i, { style: "limas", wall: [0xf2e7c9, 0xc8bd9f], floorBand: 0xc2593c, roof: 0x6e4e44, photo: "Pascasarjana UB (photo)" }],
   // Gedung Utama FEB: a tower of red brick panels in a white frame, floor by floor, its corners in dark blue
   // glass, a dark crown with a lattice mast; it stands behind the clock tower seen from the south (Google Maps
   // photos 2017, 2018, 2020); twelve floors ("10 Gedung Tertinggi di Kota Malang", 2017)
@@ -74,5 +89,9 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   [/^FK GPB$/i, { style: "limas", levels: 12, wall: [0xeef1f4, 0xbcc5cf], band: 0x7f93a8, roof: 0x4a3d36, photo: "Google Maps: Fakultas Kedokteran UB (2020)" }],
   // the rest of FT, FK and FBiPK under brown tiles, as in the drone photos
   [/^(?!.*Mushola)(FT |FK |Kedokteran|Fakultas Kedokteran|FBiPK)/i, { style: "limas", wall: [0xf3eee3, 0xc9c2b2], roof: 0x8a5e4d, photo: "Google Maps: Fakultas Teknik UB (Nov 2023)" }],
+  // guard posts at the gates: one storey, not the campus default of three
+  [/^Pos /i, { style: "limas", levels: 1, photo: "satellite imagery (Esri)" }],
+  // UB Sport Center: a sports hall some 12 m high under a grey metal roof (satellite imagery)
+  [/^UB Sport Center$/i, { style: "datar", levels: 3, wall: [0xe6e6e2, 0xb9b9b4], roof: 0x8d9094, photo: "satellite imagery (Esri)" }],
   [/^Samantha Krida/i, { style: "limas", levels: 3, wall: [0xeeece6, 0xc6c3ba], roof: 0x4b4d52, tiers: 1, photo: "Universitas-Brawijaya-tampak-dari-atas.jpg" }]
 ]

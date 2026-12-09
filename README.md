@@ -26,7 +26,9 @@ berbata ekspos ("konsep Majapahit"). Di cakrawala: Arjuno–Welirang, Panderman,
   perkiraan); Candi Ketawanggede.
 - Rupa gedung (`src/kampus/data/ub/looks.ts`): FILKOM menurut model Sketchfab gedung-gedungnya (hanya acuan,
   tidak disertakan), gedung baru FIA menurut foto berita; FEB, FH, FT, FBiPK, FPIK, FAST, FTAB, FK, Samantha
-  Krida dan Masjid Raden Patah menurut foto Google Maps (hanya acuan, tidak disertakan). Menara bata berkubah emas di sisi Masjid Raden Patah.
+  Krida, Masjid Raden Patah, FISIP (A, B, C), FIB (A, B), Vokasi, Pascasarjana dan Rektorat menurut foto
+  Google Maps (hanya acuan, tidak disertakan). Menara bata berkubah emas di sisi Masjid Raden Patah. Letak tapak
+  dicocokkan dengan citra satelit; pos jaga satu lantai, UB Sport Center setinggi aula olahraga.
 - Pohon (`src/kampus/trees.ts`): peneduh, trembesi, cemara, palem dan pohon berbunga, dengan bayangan.
 - Data peta: `python3 alat-ub/kampus.py` membaca `referensi/osm/ub.osm` (dari
   `https://api.openstreetmap.org/api/0.6/map?bbox=112.6075,-7.9595,112.6215,-7.9443`) dan menulis
