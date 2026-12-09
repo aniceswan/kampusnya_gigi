@@ -9,8 +9,14 @@
  * - tiang bendera di Lapangan Rektorat (`man_made=flagpole`);
  * - Gerbang Veteran (`historic=city_gate` "Gerbang UB Veteran", palang pintu "Gerbang Veteran UB"):
  *   kanopi beratap pelana abu tua di atas kedua lajur, pos jaga abu gelap di antara lajur, dan di pulau
- *   Jl. Veteran di depannya (`historic=monument`) arca dewi berwarna tembaga di atas alas batu gelap, diapit
- *   lampu jalan bertenaga surya (foto "04 270925 universitas brawijaya gerbang.jpg", "02 270925 …");
+ *   Jl. Veteran di depannya (`historic=monument`) arca Raden Wijaya sebagai Harihara diapit dua dewi, seperti
+ *   di lambang UB (akun X resmi @UB_Official: "patung Raden Wijaya bisa dilihat di gerbang Veteran"), berwarna
+ *   tembaga di atas alas batu gelap, diapit lampu jalan bertenaga surya (foto "04 270925 universitas brawijaya
+ *   gerbang.jpg", "02 270925 …"); di kedua sisi jalan masuknya gapura bata terbelah (candi bentar) di atas
+ *   alas batu abu yang meniru Gapura Wringin Lawang Majapahit (foto Wikipedia "GapuraGerbangUB.jpg";
+ *   Radar Malang: "gerbang utama disambut dengan gapura bata seperti kerajaan");
+ * - tulisan "UNIVERSITAS BRAWIJAYA" berhuruf biru besar di tepi utara Bundaran, terbaca dari arah FEB dengan
+ *   tugu jam dan menara FILKOM di belakangnya (foto grid.id 2023, "kuota jalur mandiri UB");
  * - Candi Ketawanggede (`historic=archaeological_site`): batu-batu purbakala (yoni dan balok batu) di bawah
  *   cungkup kecil 5 × 5 m (jpnn.com, "Ditemukan Situs Ketawang Gede", 2012).
  */
@@ -24,12 +30,14 @@ const rektoratFlag = { x: -93, y: -62 }
 /** Gerbang Veteran: lajur masuk (barat) dan keluar (timur), palang pintu dan kanopi (OSM). */
 const veteran = { inLane: -132.8, outLane: -123.8, bar: -435.6, y0: -457, y1: -446 }
 const statue = { x: -123, y: -490 }
+/** The split brick gate before the canopy: the halves' inner faces either side of the road in. */
+const gapura = { x: -128, y: -465.5, half: 13 }
 const candi = { x: -237, y: 559 }
 
 const clearings: ReadonlyArray<(x: number, y: number) => boolean> = [
   (x, y) => Math.hypot(x - bundaran.x, y - bundaran.y) < bundaran.r + 1,
   (x, y) => Math.hypot(x - rektoratFlag.x, y - rektoratFlag.y) < 3,
-  (x, y) => x > -146 && x < -110 && y > -462 && y < -430,
+  (x, y) => x > -149 && x < -106 && y > -472 && y < -430,
   (x, y) => Math.hypot(x - statue.x, y - statue.y) < 5,
   (x, y) => Math.hypot(x - candi.x, y - candi.y) < 5
 ]
@@ -42,7 +50,9 @@ export const ubLandmarks = {
     flagpole(tile(rektoratFlag.x, rektoratFlag.y), rektoratFlag.x, rektoratFlag.y, 0, 17)
     flat(tile(rektoratFlag.x, rektoratFlag.y), ring(rektoratFlag.x, rektoratFlag.y, 1.4, 8), 0.2, 0xdcd8cd, 1)
     veteranGate(tile(-128, -450))
-    goddess(tile(statue.x, statue.y))
+    for (const s of [-1, 1] as const) candiBentar(tile(gapura.x + s * gapura.half, gapura.y), gapura.x + s * gapura.half, s)
+    raja(tile(statue.x, statue.y))
+    lettering(tile(bundaran.x, bundaran.y + 12))
     ketawanggede(tile(candi.x, candi.y))
   }
 }
@@ -60,10 +70,16 @@ function roundabout(d: Drawing) {
   drum(d, x, y, 6.2, 0.2, 0.7, 0x8a847a, 0xd4cebf, 24)
   drum(d, x, y, 3.4, 0.7, 1.3, 0x55524d, 0x6e6a63, 16)
   // the flower beds round the edge: yellow-green leaves and red, in mounds
+  // (where the blue letters stand, a low clipped hedge behind them instead)
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * Math.PI * 2, rr = r - 2.2
+    if (Math.abs(a - Math.PI / 2) < letters.span / 2 + 0.15) continue
     const c = i % 3 === 0 ? 0xc9b94a : i % 3 === 1 ? 0xb5473d : 0x6f9a3c
     d.ellipsoid((x + Math.cos(a) * rr) / CELL_M, -(y + Math.sin(a) * rr) / CELL_M, 0.45 * PX, 1.25 / CELL_M, 1.25 / CELL_M, 0.5 * PX, c, 0.6, undefined, 8)
+  }
+  for (let i = 0; i <= 26; i++) {
+    const a = Math.PI / 2 - letters.span / 2 - 0.1 + (i / 26) * (letters.span + 0.2), rr = letters.R - 1.1
+    d.ellipsoid((x + Math.cos(a) * rr) / CELL_M, -(y + Math.sin(a) * rr) / CELL_M, 0.3 * PX, 0.62 / CELL_M, 0.62 / CELL_M, 0.42 * PX, i % 2 ? 0x5f8a3a : 0x6b9741, 0.5, undefined, 6)
   }
   // golden lamps like small candi on the paved ring
   for (let i = 0; i < 12; i++) {
@@ -130,8 +146,87 @@ function veteranGate(d: Drawing) {
   liftGate(d, outLane + 2.4, bar, -1)
 }
 
-/** Arca dewi berwarna tembaga di atas alas batu gelap bertangga, diapit dua arca kecil dan lampu surya. */
-function goddess(d: Drawing) {
+/**
+ * Separuh candi bentar: sisi dalamnya tegak rata menghadap jalan, sisi luarnya bertingkat menyempit ke atas;
+ * alas batu abu, tubuh bata merah berlis, setinggi ±13 m (kira-kira dua kali kanopi di foto).
+ */
+function candiBentar(d: Drawing, xi: number, s: -1 | 1) {
+  const y = gapura.y
+  const part = (w: number, dep: number, z0: number, z1: number, color: number, width = 0.8) => {
+    const xo = xi + s * w
+    box(d, Math.min(xi, xo), Math.max(xi, xo), y - dep, y + dep, z0, z1, color, width)
+  }
+  part(4.7, 2.45, 0, 0.4, 0x9a978f)
+  part(4.3, 2.15, 0.4, 3.4, 0x76756f)
+  part(4.5, 2.3, 3.4, 3.7, 0x8f8d86)
+  for (let k = 0; k < 7; k++) {
+    const z = 3.7 + k * 1.25, w = 4.05 - k * 0.45, dep = 2.0 - k * 0.2
+    part(w, dep, z, z + 1, 0xb25a3a)
+    part(w + 0.15, dep + 0.12, z + 1, z + 1.25, 0x96482f, 0.6)
+  }
+  part(0.9, 0.55, 12.45, 13.4, 0xa3523a, 0.6)
+}
+
+// ------------------------------------------------------------------ the blue letters at the Bundaran
+
+const letters = (() => {
+  const text = "UNIVERSITAS BRAWIJAYA", R = bundaran.r - 2.2, step = 1.14
+  return { text, R, h: 1.05, step, span: ((text.length - 1) * step) / R }
+})()
+
+/** Huruf balok garis tunggal, tinggi 1 dan lebar 0,7: garis-garis tiap huruf. */
+const font: Readonly<Record<string, ReadonlyArray<ReadonlyArray<readonly [number, number]>>>> = {
+  U: [[[0, 1], [0, 0], [0.7, 0], [0.7, 1]]],
+  N: [[[0, 0], [0, 1], [0.7, 0], [0.7, 1]]],
+  I: [[[0.35, 0], [0.35, 1]]],
+  V: [[[0, 1], [0.35, 0], [0.7, 1]]],
+  E: [[[0.7, 1], [0, 1], [0, 0], [0.7, 0]], [[0, 0.5], [0.55, 0.5]]],
+  R: [[[0, 0], [0, 1], [0.6, 1], [0.7, 0.88], [0.7, 0.62], [0.6, 0.5], [0, 0.5]], [[0.35, 0.5], [0.7, 0]]],
+  S: [[[0.7, 1], [0, 1], [0, 0.5], [0.7, 0.5], [0.7, 0], [0, 0]]],
+  T: [[[0, 1], [0.7, 1]], [[0.35, 1], [0.35, 0]]],
+  A: [[[0, 0], [0.35, 1], [0.7, 0]], [[0.16, 0.42], [0.54, 0.42]]],
+  B: [[[0, 0], [0, 1], [0.55, 1], [0.65, 0.86], [0.55, 0.5], [0, 0.5]], [[0.55, 0.5], [0.7, 0.32], [0.7, 0.14], [0.56, 0], [0, 0]]],
+  W: [[[0, 1], [0.14, 0], [0.35, 0.62], [0.56, 0], [0.7, 1]]],
+  J: [[[0.7, 1], [0.7, 0.16], [0.55, 0], [0.15, 0], [0, 0.2]]],
+  Y: [[[0, 1], [0.35, 0.5], [0.7, 1]], [[0.35, 0.5], [0.35, 0]]]
+}
+
+/**
+ * "UNIVERSITAS BRAWIJAYA" in big blue block letters on the lawn ring of the Bundaran, along its northern
+ * edge and facing out, so it reads left to right from the FEB side (the first letter at the east end).
+ */
+function lettering(d: Drawing) {
+  const { text, R, h, step, span } = letters, stroke = 0.19, z0 = 0.34
+  for (let i = 0; i < text.length; i++) {
+    const glyph = font[text[i]!]
+    if (!glyph) continue
+    const t = Math.PI / 2 - span / 2 + (i * step) / R
+    const nx = Math.cos(t), ny = Math.sin(t), tx = -ny, ty = nx
+    const cx = bundaran.x + nx * R, cy = bundaran.y + ny * R
+    const at = (u: number, z: number, off: number) => P(cx + tx * u + nx * off, cy + ty * u + ny * off, z)
+    for (const line of glyph)
+      for (let k = 0; k + 1 < line.length; k++) {
+        const [a, b] = [line[k]!, line[k + 1]!]
+        const au = (a[0] - 0.35) * h, az = z0 + a[1] * h, bu = (b[0] - 0.35) * h, bz = z0 + b[1] * h
+        const l = Math.hypot(bu - au, bz - az), du = (bu - au) / l, dz = (bz - az) / l
+        const e = stroke / 2, pu = -dz * e, pz = du * e
+        const quad = (off: number) => [
+          at(au - du * e + pu, az - dz * e + pz, off), at(bu + du * e + pu, bz + dz * e + pz, off),
+          at(bu + du * e - pu, bz + dz * e - pz, off), at(au - du * e - pu, az - dz * e - pz, off)
+        ]
+        both(d, quad(0.07), 0x2a4fc4, 0)
+        both(d, quad(-0.07), 0x1c3a96, 0)
+      }
+  }
+}
+
+// ------------------------------------------------------------------ Raden Wijaya
+
+/**
+ * Arca Raden Wijaya sebagai Harihara, berwarna tembaga di atas alas batu gelap bertangga, diapit dua dewi
+ * (Laksmi dan Parwati, seperti di lambang UB) dan lampu surya.
+ */
+function raja(d: Drawing) {
   const { x, y } = statue
   const stone = 0x45464a, copper = 0xa86b48, copperLit = 0xc58a62
   flat(d, ring(x, y, 4.4, 14), 0.2, 0xb9b2a5, 1)

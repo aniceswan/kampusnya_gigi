@@ -16,7 +16,7 @@ const campus = loadCampus(site)
 const graph = new WalkGraph(campus)
 const named = (re: RegExp) => campus.buildings.find((b) => re.test(b.name))
 
-test("Universitas Brawijaya: the landmarks are on campus, the Rektorat a tower of 9 floors in tiers", () => {
+test("Universitas Brawijaya: the landmarks are on campus, the Rektorat a tower of 9 floors under three tiers", () => {
   for (const re of [/^Gedung Rektorat$/, /^Samantha Krida/, /^Masjid Raden Patah/, /^Perpustakaan Brawijaya$/, /^FILKOM F$/]) {
     const b = named(re)
     assert.ok(b, `${re} is on the map`)
@@ -24,7 +24,7 @@ test("Universitas Brawijaya: the landmarks are on campus, the Rektorat a tower o
   }
   const rektorat = named(/^Gedung Rektorat$/)!
   assert.equal(rektorat.levels, 9)
-  assert.equal(rektorat.look?.tiers, 2)
+  assert.equal(rektorat.look?.tiers, 3)
   assert.ok(rektorat.top > 30 && rektorat.top < 45, `${rektorat.top} m`)
   // the multipolygon buildings come through, and the campus's own look replaces the ITB roofs
   assert.ok(campus.buildings.filter((b) => b.campus).length > 200)
@@ -76,6 +76,8 @@ test("Universitas Brawijaya: the clock tower in the Bundaran, the goddess before
   const { ubLandmarks } = await import("../src/kampus/sites/ub-landmarks.ts")
   // the clock (OSM amenity=clock) and the monument on the Jl. Veteran island are kept clear
   assert.ok(ubLandmarks.clear(-5, -77) && ubLandmarks.clear(-123, -490) && ubLandmarks.clear(-128, -450))
+  // the split brick gate either side of the road in, before the canopy
+  assert.ok(ubLandmarks.clear(-143, -465.5) && ubLandmarks.clear(-113, -465.5))
   const trees = plantTrees(campus)
   assert.ok(!trees.some((t) => ubLandmarks.clear(t.x, t.y)))
   const tiles = drawGround(campus, trees, { sides: 8, variety: true })

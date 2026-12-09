@@ -20,8 +20,9 @@ berbata ekspos ("konsep Majapahit"). Di cakrawala: Arjuno–Welirang, Panderman,
   (meter dari tengah kampus), `?mode=jalan`, `?menu=0`, `?label=0`, `?waktu=malam`.
 - Penanda khas UB (`src/kampus/sites/ub-landmarks.ts`), dari foto Wikimedia Commons dan letaknya di OSM:
   Bundaran Tugu UB dengan tugu jam hitam berlentera emas, kolam dan taman bunganya; tiang bendera di
-  Lapangan Rektorat; Gerbang Veteran dengan kanopi, pos jaga, palang pintu, dan arca dewi bersandaran
-  di pulau Jl. Veteran; Candi Ketawanggede. Menara bata berkubah emas di sisi Masjid Raden Patah.
+  Lapangan Rektorat; tulisan biru "UNIVERSITAS BRAWIJAYA" di tepi utara Bundaran; Gerbang Veteran dengan
+  gapura bata terbelah (candi bentar, meniru Wringin Lawang), kanopi, pos jaga, palang pintu, dan arca
+  Raden Wijaya diapit dua dewi di pulau Jl. Veteran; Candi Ketawanggede. Menara bata berkubah emas di sisi Masjid Raden Patah.
 - Pohon (`src/kampus/trees.ts`): peneduh, trembesi, cemara, palem dan pohon berbunga, dengan bayangan.
 - Data peta: `python3 alat-ub/kampus.py` membaca `referensi/osm/ub.osm` (dari
   `https://api.openstreetmap.org/api/0.6/map?bbox=112.6075,-7.9595,112.6215,-7.9443`) dan menulis

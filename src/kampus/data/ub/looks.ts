@@ -16,7 +16,7 @@ export const campusLook: Look = { style: "limas", wall: cream, roof: slate, phot
 export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // the tower facing Lapangan Rektorat: seven office floors, a meeting floor and a utility floor, about 40 m
   // (skripsi "Studi Implementasi Konsep Green Building pada Gedung Rektorat UB"), a roof in tiers and a spire
-  [/^Gedung Rektorat$/i, { style: "limas", levels: 9, wall: cream, roof: slate, tiers: 2, spire: true, photo: "Rektorat Universitas Brawijaya.jpg" }],
+  [/^Gedung Rektorat$/i, { style: "limas", levels: 9, wall: cream, roof: slate, tiers: 3, spire: true, photo: "BundaranrektoratUB.jpg (id.wikipedia)" }],
   [/^Gedung Rektorat (Lama|Junction)/i, { style: "limas", wall: cream, roof: slate, photo: "Universitas-Brawijaya-tampak-dari-atas.jpg" }],
   [/^Masjid Raden Patah/i, { style: "tajug", wall: brick, roof: 0x45484b, photo: "03 270925 Masjid Raden patah Universitas Brawijaya.jpg" }],
   // the newer buildings in exposed red brick with white bands (the "Majapahit" concept, Medcom 2022–2023)
