@@ -55,7 +55,7 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // Gedung Utama FEB: a tower of red brick panels in a white frame, floor by floor, its corners in dark blue
   // glass, a dark crown with a lattice mast; it stands behind the clock tower seen from the south (Google Maps
   // photos 2017, 2018, 2020); twelve floors ("10 Gedung Tertinggi di Kota Malang", 2017)
-  [/^FEB Gedung Utama$/i, { style: "limas", levels: 12, wall: [0xc4623e, 0x97482e], roof: 0x5b4237, floorBand: 0xf2efe8, tiers: 1, spire: true, photo: "Google Maps: Gedung Utama FEB UB" }],
+  [/^FEB Gedung Utama$/i, { style: "limas", levels: 12, wall: [0xc4623e, 0x97482e], roof: 0x5b4237, floorBand: 0xf2efe8, tiers: 1, photo: "Google Maps: Gedung Utama FEB UB; its crown and podium in ub-landmarks.ts" }],
   [/^(Fakultas Ekonomi & Bisnis|FEB Gedung)/i, { style: "limas", wall: [0xf5f3ec, 0xcfcbbf], roof: slate, photo: "07 270925 Universitas Brawijaya.jpg" }],
   // FILKOM after the Sketchfab models of its buildings (Tom Gustin 2021, Mohamad Faisal Amir): Gedung F a cream
   // tower of 12 floors under an orange tile hip roof edged in navy; A, G and the extension under orange tiles;

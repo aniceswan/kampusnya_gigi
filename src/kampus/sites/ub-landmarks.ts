@@ -39,6 +39,12 @@ const love = { x: -105, y: -70 }
 /** Tugu UB, the copper "cube", north of the flagpole beyond the same path (placed likewise). */
 const kubus = { x: -103, y: -51 }
 const candi = { x: -237, y: 559 }
+/** Gedung Utama FEB: the crown on its tower (the roof's peak) and the podium at the tip of its southern prong. */
+const feb = { x: -46.23, y: 11.15, top: 52.95, podium: { x: -48.4, y: -2.6 } }
+/** Fakultas Hukum Gedung A: the middle of its eastern face, on the road, and that face's direction. */
+const fh = { x: -65.3, y: 136, tx: 0.183, ty: 0.983 }
+/** Masjid Raden Patah: its footprint (OSM), for the stone frames on its walls. */
+const masjid: ReadonlyArray<readonly [number, number]> = [[88.4, 53.9], [67.6, 7.3], [110.7, -11.7], [124.1, 17.9], [138.8, 11.3], [144.1, 22.6], [122.1, 32.1], [124.5, 37.9]]
 
 const clearings: ReadonlyArray<(x: number, y: number) => boolean> = [
   (x, y) => Math.hypot(x - bundaran.x, y - bundaran.y) < bundaran.r + 1,
@@ -64,6 +70,10 @@ export const ubLandmarks = {
     loveUB(tile(love.x, love.y))
     tugu(tile(kubus.x, kubus.y))
     ketawanggede(tile(candi.x, candi.y))
+    febCrown(tile(feb.x, feb.y))
+    febPodium(tile(feb.podium.x, feb.podium.y))
+    fhPortico(tile(fh.x, fh.y))
+    masjidFrames(tile)
   }
 }
 
@@ -192,6 +202,7 @@ const font: Readonly<Record<string, ReadonlyArray<ReadonlyArray<readonly [number
   I: [[[0.35, 0], [0.35, 1]]],
   V: [[[0, 1], [0.35, 0], [0.7, 1]]],
   E: [[[0.7, 1], [0, 1], [0, 0], [0.7, 0]], [[0, 0.5], [0.55, 0.5]]],
+  F: [[[0.7, 1], [0, 1], [0, 0]], [[0, 0.5], [0.55, 0.5]]],
   R: [[[0, 0], [0, 1], [0.6, 1], [0.7, 0.88], [0.7, 0.62], [0.6, 0.5], [0, 0.5]], [[0.35, 0.5], [0.7, 0]]],
   S: [[[0.7, 1], [0, 1], [0, 0.5], [0.7, 0.5], [0.7, 0], [0, 0]]],
   T: [[[0, 1], [0.7, 1]], [[0.35, 1], [0.35, 0]]],
@@ -318,6 +329,130 @@ function tugu(d: Drawing) {
       }
       const bar = axis === 1 ? 0.12 : -0.12
       both(d, [pt(-i, bar - 0.13), pt(i, bar - 0.13), pt(i, bar + 0.13), pt(-i, bar + 0.13)], dark, 0.6)
+    }
+  }
+}
+
+// ------------------------------------------------------------------ FEB, FH and the mosque
+
+/**
+ * The crown of Gedung Utama FEB: a dark glass cube on the roof's peak, a white steel lattice in three
+ * narrowing tiers over it with the gold letters "FEB" on each side, and a lightning rod (photos gathered
+ * for the map: Pinterest, kanal24.co.id).
+ */
+function febCrown(d: Drawing) {
+  const { x, y, top } = feb
+  block(d, x, y, 6.4, 6.4, top - 2.5, top + 3, 0x3a4048, 0.8)
+  const white = 0xf2f2ee, gold = 0xe0b43c
+  let z = top + 3
+  for (let k = 0; k < 3; k++) {
+    const h = 2.9 - k * 0.75, tall = 3.4 - k * 0.45
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      d.line([P(x + sx * h, y + sy * h, z), P(x + sx * (h - 0.35), y + sy * (h - 0.35), z + tall)], 1.2, white)
+    }
+    const ring2 = (hh: number, zz: number) => [P(x - hh, y - hh, zz), P(x + hh, y - hh, zz), P(x + hh, y + hh, zz), P(x - hh, y + hh, zz), P(x - hh, y - hh, zz)]
+    d.line(ring2(h, z), 1, white)
+    d.line(ring2(h - 0.35, z + tall), 1, white)
+    // the lattice's diagonals on each side
+    for (const [ax, ay, bx, by] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]] as const) {
+      d.line([P(x + ax * h, y + ay * h, z), P(x + bx * (h - 0.35), y + by * (h - 0.35), z + tall)], 0.6, white)
+      d.line([P(x + bx * h, y + by * h, z), P(x + ax * (h - 0.35), y + ay * (h - 0.35), z + tall)], 0.6, white)
+    }
+    if (k === 0)
+      for (const [nx, ny] of [[0, -1], [1, 0], [0, 1], [-1, 0]] as const) {
+        const tx = -ny, ty = nx, off = h + 0.08
+        "FEB".split("").forEach((ch, i) => letter(d, ch, x + nx * off + tx * (i - 1) * 1.55, y + ny * off + ty * (i - 1) * 1.55, tx, ty, z + 0.6, 1.8, 0.34, 0.06, gold, 0xb48a26))
+      }
+    z += tall
+  }
+  d.line([P(x, y, z), P(x, y, z + 5)], 0.9, 0x9a9da2)
+}
+
+/**
+ * The podium at the entrance of Gedung Utama FEB: four black granite pillars before a lobby of glass, under a
+ * fascia of terracotta brick between thick black belts, with the building's name in white letters.
+ */
+function febPodium(d: Drawing) {
+  const { x, y } = feb.podium
+  const x0 = x - 7, x1 = x + 7, y0 = y - 6.5, y1 = y + 1
+  box(d, x0 + 0.6, x1 - 0.6, y0 + 1.6, y1, 0.3, 6, 0x34404a, 0.8)
+  box(d, x0, x1, y0, y1, 0, 0.3, 0x55565a, 0.8)
+  for (let k = 0; k < 4; k++) {
+    const px = x0 + 1.4 + (k * (x1 - x0 - 2.8)) / 3
+    box(d, px - 0.45, px + 0.45, y0 + 0.3, y0 + 1.2, 0.3, 6.2, 0x202124, 0.7)
+  }
+  box(d, x0, x1, y0, y1, 6.2, 6.7, 0x202124, 0.8)
+  box(d, x0, x1, y0, y1, 6.7, 8.7, 0xc0623c, 0.8)
+  box(d, x0, x1, y0, y1, 8.7, 9.1, 0x202124, 0.8)
+  // "GEDUNG UTAMA" over the name of the faculty: white strokes on the fascia
+  for (const [z, w] of [[8.15, 4.6], [7.65, 9.5], [7.25, 7.5]] as const)
+    both(d, [P(x - w / 2, y0 - 0.04, z - 0.12), P(x + w / 2, y0 - 0.04, z - 0.12), P(x + w / 2, y0 - 0.04, z + 0.12), P(x - w / 2, y0 - 0.04, z + 0.12)], 0xf4f1ea, 0)
+}
+
+/**
+ * The portico before Fakultas Hukum on its road side: four ochre columns, a white entablature and a triangular
+ * pediment, its tympanum dusky red in a white stepped frame with the UB emblem in grey at its heart (photos of
+ * 2022–2024; before that the pediment was plain cream).
+ */
+function fhPortico(d: Drawing) {
+  const { x, y, tx, ty } = fh
+  const nx = ty, ny = -tx
+  const L = (u: number, v: number, z: number) => P(x + tx * u + nx * v, y + ty * u + ny * v, z)
+  const half = 6.5, out = 4.6, zc = 8, ze = 9.3, apex = 12.6
+  const ochre = 0xd6a752, white = 0xf3f0e8, red = 0xa63c46
+  for (let k = 0; k < 4; k++) {
+    const u = -half + 1 + (k * (2 * half - 2)) / 3
+    const c = Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * 0.38, Math.sin((i / 8) * Math.PI * 2) * 0.38] as const)
+    for (let i = 0; i < 8; i++) {
+      const [a, b] = [c[i]!, c[(i + 1) % 8]!]
+      d.face([L(u + a[0], out - 0.8 + a[1], 0.4), L(u + b[0], out - 0.8 + b[1], 0.4), L(u + b[0], out - 0.8 + b[1], zc), L(u + a[0], out - 0.8 + a[1], zc)], i % 2 ? ochre : 0xc4954a, 0.5)
+    }
+  }
+  // the floor, the entablature and the roof behind the pediment
+  both(d, [L(-half, 0, 0.4), L(half, 0, 0.4), L(half, out, 0.4), L(-half, out, 0.4)], 0xb9b2a5, 0.6)
+  for (const v of [0, out]) both(d, [L(-half - 0.3, v, zc), L(half + 0.3, v, zc), L(half + 0.3, v, ze), L(-half - 0.3, v, ze)], v ? white : 0xe9e4d8, 0.8)
+  for (const s of [-1, 1]) both(d, [L(s * (half + 0.3), 0, zc), L(s * (half + 0.3), out, zc), L(s * (half + 0.3), out, ze), L(s * (half + 0.3), 0, ze)], 0xe9e4d8, 0.8)
+  both(d, [L(-half - 0.3, 0, ze), L(-half - 0.3, out, ze), L(0, out, apex), L(0, 0, apex)], 0x8a5a4b, 0.8)
+  both(d, [L(half + 0.3, 0, ze), L(half + 0.3, out, ze), L(0, out, apex), L(0, 0, apex)], 0x7a4f42, 0.8)
+  // the pediment: a white frame, the red tympanum inset and the emblem
+  both(d, [L(-half - 0.3, out + 0.02, ze), L(half + 0.3, out + 0.02, ze), L(0, out + 0.02, apex)], white, 0.9)
+  both(d, [L(-half + 0.9, out + 0.08, ze + 0.35), L(half - 0.9, out + 0.08, ze + 0.35), L(0, out + 0.08, apex - 0.75)], red, 0)
+  const disc = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2
+    return L(Math.cos(a) * 0.55, out + 0.12, ze + 1.25 + Math.sin(a) * 0.6)
+  })
+  both(d, disc, 0x6d7075, 0)
+}
+
+/**
+ * The stone frames of Masjid Raden Patah: on its orange brick walls the dark windows are set in grey-brown
+ * stone frames stepped like the outline of a candi, up to a point above and down below.
+ */
+function masjidFrames(tile: (x: number, y: number) => Drawing) {
+  const stone = 0x9b8f7f, glass = 0x2e3338
+  let area = 0
+  for (let i = 0; i < masjid.length; i++) {
+    const [ax, ay] = masjid[i]!, [bx, by] = masjid[(i + 1) % masjid.length]!
+    area += ax * by - bx * ay
+  }
+  const sign = area > 0 ? 1 : -1
+  for (let i = 0; i < masjid.length; i++) {
+    const [ax, ay] = masjid[i]!, [bx, by] = masjid[(i + 1) % masjid.length]!
+    const len = Math.hypot(bx - ax, by - ay)
+    if (len < 9) continue
+    const tx = (bx - ax) / len, ty = (by - ay) / len, nx = ty * sign, ny = -tx * sign
+    const n = Math.max(1, Math.floor(len / 10.5))
+    for (let k = 0; k < n; k++) {
+      const c = ((k + 0.5) / n) * len, cx = ax + tx * c, cy = ay + ty * c
+      const d = tile(cx, cy)
+      const L = (u: number, z: number, off: number) => P(cx + tx * u + nx * off, cy + ty * u + ny * off, z)
+      const rect = (h: number, z0: number, z1: number, off: number, color: number) => both(d, [L(-h, z0, off), L(h, z0, off), L(h, z1, off), L(-h, z1, off)], color, 0.5)
+      // the frame's body, its steps up to a point above and down below, then the window
+      rect(2.3, 2, 8.4, 0.12, stone)
+      for (const [h, z0, z1] of [[1.8, 8.4, 9.2], [1.3, 9.2, 10], [0.8, 10, 10.8], [0.35, 10.8, 11.5], [1.8, 1.4, 2], [1.2, 0.9, 1.4]] as const) rect(h, z0, z1, 0.12, stone)
+      rect(1.5, 2.7, 7.8, 0.2, glass)
+      for (const z of [4.4, 6.1]) rect(1.5, z - 0.06, z + 0.06, 0.24, stone)
+      for (const u of [-0.5, 0.5]) both(d, [L(u - 0.06, 2.7, 0.24), L(u + 0.06, 2.7, 0.24), L(u + 0.06, 7.8, 0.24), L(u - 0.06, 7.8, 0.24)], stone, 0)
     }
   }
 }
