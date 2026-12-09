@@ -469,8 +469,8 @@ function modern(d: Drawing, b: Building, doorAt?: Door) {
   const colors = look?.wall ?? campusWall
   walls(d, ring, b.base, b.eave, colors)
   const floors = floorsOf(b), fk = Math.min(1, floorStep(b) / b.storey)
-  windows(d, ring, floors, { w: 1.8, pitch: 2.6, sill: 0.9 * fk, head: 2.7 * fk, color: glassDark, band: true })
-  for (const f of floors.slice(1)) d.line([...ring, ring[0]!].map(([x, y]) => P(x, y, f)), 0.7, ink, 0.5)
+  if (!look?.plain) windows(d, ring, floors, { w: 1.8, pitch: 2.6, sill: 0.9 * fk, head: 2.7 * fk, color: glassDark, band: true })
+  if (!look?.plain) for (const f of floors.slice(1)) d.line([...ring, ring[0]!].map(([x, y]) => P(x, y, f)), 0.7, ink, 0.5)
   if (look?.floorBand) {
     // a coloured band along every floor under its windows (Labtek III's orange)
     const out = insetRing(ring, -0.1), dark = mix(look.floorBand, 0x000000, 0.2)

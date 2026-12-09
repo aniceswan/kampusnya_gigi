@@ -43,9 +43,22 @@ const candi = { x: -237, y: 559 }
 const feb = { x: -46.23, y: 11.15, top: 52.95, podium: { x: -48.4, y: -2.6 } }
 /** Fakultas Hukum Gedung A: the middle of its eastern face, on the road, and that face's direction. */
 const fh = { x: -65.3, y: 136, tx: 0.183, ty: 0.983 }
-/** FKG: the west face of Gedung Kuliah, north to south (OSM), and the south face of the RSGM, west to east. */
-const fkgWest = { a: [-1.8, -342.1], b: [-8.8, -397.9], eave: 28.45 } as const
-const rsgmSouth = { a: [45.3, -404.7], b: [81.1, -408.1], eave: 31.65 } as const
+/** FKG Gedung Kuliah's faces (OSM, anticlockwise: each runs with the building on its left), and the RSGM's. */
+const fkg = {
+  west: [[-1.8, -342.1], [-8.8, -397.9]],
+  south: [[-8.8, -397.9], [25.7, -401.9]],
+  east: [[25.7, -401.9], [31.7, -346.3]],
+  eave: 28.45
+} as const
+const rsgm = {
+  south: [[45.3, -404.7], [81.1, -408.1]],
+  east: [[81.1, -408.1], [87, -344]],
+  north: [[87, -344], [51.2, -340.1]],
+  west: [[51.2, -340.1], [45.3, -404.7]],
+  eave: 31.65
+} as const
+/** Jl. Veteran's carriageway on the campus side, west to east (OSM, 12 m wide), and its gap at the FKG entrance. */
+const veteranNorth: ReadonlyArray<readonly [number, number]> = [[-99, -475], [23, -453], [27, -452], [96, -441]]
 /** The way in from the Veteran gate to FKG (OSM service roads): north from the gate, then east. */
 const toFkg: ReadonlyArray<readonly [number, number]> = [[-123, -435], [-113, -352], [-50, -359], [-7, -363]]
 /** Masjid Raden Patah: its footprint (OSM), for the stone frames on its walls. */
@@ -56,7 +69,7 @@ const clearings: ReadonlyArray<(x: number, y: number) => boolean> = [
   (x, y) => Math.hypot(x - rektoratFlag.x, y - rektoratFlag.y) < 3,
   (x, y) => Math.abs(x - love.x) < 4 && Math.abs(y - love.y) < 7,
   (x, y) => Math.abs(x - kubus.x) < 4.5 && Math.abs(y - kubus.y) < 4.5,
-  // the open forecourt of FKG Gedung Kuliah, its name stone on it
+  // the open ground west of FKG Gedung Kuliah
   (x, y) => x > -36 && x < -9 && y > -396 && y < -344,
   (x, y) => x > -149 && x < -106 && y > -472 && y < -430,
   (x, y) => Math.hypot(x - statue.x, y - statue.y) < 5,
@@ -81,8 +94,13 @@ export const ubLandmarks = {
     febPodium(tile(feb.podium.x, feb.podium.y))
     fhPortico(tile(fh.x, fh.y))
     masjidFrames(tile)
-    fkgFacade(tile)
+    fkgFacade(tile, fkg.west, "glass")
+    fkgFacade(tile, fkg.east, "grey")
+    fkgSouth(tile)
+    fkgSign(tile)
     rsgmFront(tile)
+    fkgGate(tile)
+    veteranKerb(tile)
     wayToFkg(tile)
   }
 }
@@ -224,7 +242,9 @@ const font: Readonly<Record<string, ReadonlyArray<ReadonlyArray<readonly [number
   B: [[[0, 0], [0, 1], [0.55, 1], [0.65, 0.86], [0.55, 0.5], [0, 0.5]], [[0.55, 0.5], [0.7, 0.32], [0.7, 0.14], [0.56, 0], [0, 0]]],
   W: [[[0, 1], [0.14, 0], [0.35, 0.62], [0.56, 0], [0.7, 1]]],
   J: [[[0.7, 1], [0.7, 0.16], [0.55, 0], [0.15, 0], [0, 0.2]]],
-  Y: [[[0, 1], [0.35, 0.5], [0.7, 1]], [[0.35, 0.5], [0.35, 0]]]
+  Y: [[[0, 1], [0.35, 0.5], [0.7, 1]], [[0.35, 0.5], [0.35, 0]]],
+  L: [[[0, 1], [0, 0], [0.7, 0]]],
+  O: [[[0.1, 0], [0.6, 0], [0.7, 0.15], [0.7, 0.85], [0.6, 1], [0.1, 1], [0, 0.85], [0, 0.15], [0.1, 0]]]
 }
 
 /**
@@ -483,78 +503,152 @@ function faceFrame(a: readonly [number, number], b: readonly [number, number]) {
   return { len, tx, ty, nx, ny, L, at }
 }
 
-/**
- * The west face of FKG Gedung Kuliah, which the way from the gate arrives at (photos 2023–2025, mokalmakiljaya.com):
- * two wings framed in terracotta round grey panels, white-framed windows floor by floor, light pilasters over
- * the upper floors and a terracotta band of small windows at the top; between them a grey bay with a curtain
- * of blue glass the full height; a terracotta canopy along the ground floor. Before it, the faculty's name in
- * gold on a black stone.
- */
-function fkgFacade(tile: (x: number, y: number) => Drawing) {
-  const f = faceFrame(fkgWest.a, fkgWest.b), c = f.len / 2
-  const d = tile(...f.at(c, 0))
-  const terra = 0xc8683f, grey = 0xd2cfc7, glass = 0x7f9cba, frame = 0xf6f5f1
-  // clear of the building's own wall and floor bands
-  const lift = 0.2
-  const quad = (u0: number, u1: number, z0: number, z1: number, v: number, color: number, w = 0.5) =>
+type Face = readonly [readonly [number, number], readonly [number, number]]
+const terra = 0xc8683f, frame = 0xf6f5f1, pane = 0x7f9cba
+
+/** A painter for one face: quads `lift` clear of the building's own wall, so its bands do not show through. */
+function facePainter(d: Drawing, f: ReturnType<typeof faceFrame>, lift = 0.2) {
+  return (u0: number, u1: number, z0: number, z1: number, v: number, color: number, w = 0.5) =>
     both(d, [f.L(u0, v + lift, z0), f.L(u1, v + lift, z0), f.L(u1, v + lift, z1), f.L(u0, v + lift, z1)], color, w)
-  const z0 = 0.45, st = 4, top = fkgWest.eave
-  quad(0.3, f.len - 0.3, z0, top, 0.05, grey, 0.6)
-  for (const [w0, w1] of [[0.6, c - 5], [c + 5, f.len - 0.6]] as const) {
-    // the windows, floor by floor
-    for (let k = 0; k < 6; k++) {
-      const sill = z0 + k * st + 1.1
-      for (let u = w0 + 2.6; u < w1 - 2.2; u += 2.9) {
-        quad(u - 0.85, u + 0.85, sill - 0.15, sill + 1.95, 0.1, frame, 0.4)
-        quad(u - 0.68, u + 0.68, sill, sill + 1.8, 0.13, glass, 0)
-      }
-    }
-    // light pilasters over the upper floors
-    for (let u = w0 + 1.15; u < w1 - 1; u += 2.9) quad(u - 0.2, u + 0.2, z0 + 3 * st + 0.3, top - 6, 0.2, 0xeceae4, 0.4)
-    // the terracotta: the piers at the wing's ends, the top band with its small windows, the frames of the lower floors
-    quad(w0, w0 + 1.7, z0, top + 0.8, 0.24, terra, 0.7)
-    quad(w1 - 1.7, w1, z0, top + 0.8, 0.24, terra, 0.7)
-    quad(w0, w1, top - 6, top + 0.8, 0.24, terra, 0.7)
-    for (let u = w0 + 2.4; u < w1 - 2; u += 1.9) quad(u - 0.32, u + 0.32, top - 4, top - 2.9, 0.28, frame, 0)
-    for (const z of [z0 + st, z0 + 2 * st, z0 + 3 * st]) quad(w0, w1, z - 0.35, z + 0.3, 0.24, terra, 0.6)
-    for (const k of [1, 2]) {
-      const u = w0 + ((w1 - w0) * k) / 3
-      quad(u - 0.6, u + 0.6, z0, z0 + 3 * st + 0.3, 0.24, terra, 0.6)
+}
+
+/**
+ * One wing of FKG Gedung Kuliah's long faces, from u0 to u1: grey panels framed in terracotta, white-framed
+ * windows floor by floor, light pilasters over the upper floors and a terracotta band of small windows at the top.
+ */
+function fkgWing(quad: ReturnType<typeof facePainter>, w0: number, w1: number, top: number) {
+  const z0 = 0.45, st = 4
+  for (let k = 0; k < 6; k++) {
+    const sill = z0 + k * st + 1.1
+    for (let u = w0 + 2.6; u < w1 - 2.2; u += 2.9) {
+      quad(u - 0.85, u + 0.85, sill - 0.15, sill + 1.95, 0.1, frame, 0.4)
+      quad(u - 0.68, u + 0.68, sill, sill + 1.8, 0.13, pane, 0)
     }
   }
-  // the middle bay: grey, a curtain of blue glass with its mullions, glass doors at the foot
+  for (let u = w0 + 1.15; u < w1 - 1; u += 2.9) quad(u - 0.2, u + 0.2, z0 + 3 * st + 0.3, top - 6, 0.2, 0xeceae4, 0.4)
+  quad(w0, w0 + 1.7, z0, top + 0.8, 0.24, terra, 0.7)
+  quad(w1 - 1.7, w1, z0, top + 0.8, 0.24, terra, 0.7)
+  quad(w0, w1, top - 6, top + 0.8, 0.24, terra, 0.7)
+  for (let u = w0 + 2.4; u < w1 - 2; u += 1.9) quad(u - 0.32, u + 0.32, top - 4, top - 2.9, 0.28, frame, 0)
+  for (const z of [z0 + st, z0 + 2 * st, z0 + 3 * st]) quad(w0, w1, z - 0.35, z + 0.3, 0.24, terra, 0.6)
+  for (const k of [1, 2]) {
+    const u = w0 + ((w1 - w0) * k) / 3
+    quad(u - 0.6, u + 0.6, z0, z0 + 3 * st + 0.3, 0.24, terra, 0.6)
+  }
+}
+
+/**
+ * A long face of FKG Gedung Kuliah (photos 2023–2025, mokalmakiljaya.com): two terracotta wings and between them
+ * a grey bay. On the west the bay holds a curtain of blue glass the full height, glass doors at its foot and a
+ * terracotta canopy along the ground floor; on the east it is plain grey with small windows.
+ */
+function fkgFacade(tile: (x: number, y: number) => Drawing, face: Face, mid: "glass" | "grey") {
+  const f = faceFrame(face[0], face[1]), c = f.len / 2
+  const d = tile(...f.at(c, 0)), quad = facePainter(d, f)
+  const z0 = 0.45, st = 4, top = fkg.eave
+  quad(0.3, f.len - 0.3, z0, top, 0.05, 0xd2cfc7, 0.6)
+  fkgWing(quad, 0.6, c - 5, top)
+  fkgWing(quad, c + 5, f.len - 0.6, top)
   quad(c - 5, c + 5, z0, top + 0.4, 0.08, 0xbdbab3, 0.6)
+  if (mid === "grey") {
+    for (let k = 0; k < 7; k++) for (const u of [c - 3, c - 1, c + 1, c + 3]) quad(u - 0.4, u + 0.4, z0 + k * st + 1.6, z0 + k * st + 2.5, 0.12, pane, 0)
+    return
+  }
   quad(c - 2.9, c + 2.9, z0 + st, top - 0.8, 0.14, 0x4b6a92, 0.6)
-  for (let u = c - 2.9; u <= c + 2.95; u += 1.45) d.line([f.L(u, 0.18 + lift, z0 + st), f.L(u, 0.18 + lift, top - 0.8)], 0.7, 0x2c3d55)
-  for (let z = z0 + st; z <= top - 0.7; z += 2) d.line([f.L(c - 2.9, 0.18 + lift, z), f.L(c + 2.9, 0.18 + lift, z)], 0.6, 0x2c3d55)
-  for (let k = 1; k < 7; k++) for (const s of [-1, 1]) quad(c + s * 4 - 0.4, c + s * 4 + 0.4, z0 + k * st + 1.2, z0 + k * st + 2.6, 0.12, glass, 0)
+  for (let u = c - 2.9; u <= c + 2.95; u += 1.45) d.line([f.L(u, 0.38, z0 + st), f.L(u, 0.38, top - 0.8)], 0.7, 0x2c3d55)
+  for (let z = z0 + st; z <= top - 0.7; z += 2) d.line([f.L(c - 2.9, 0.38, z), f.L(c + 2.9, 0.38, z)], 0.6, 0x2c3d55)
+  for (let k = 1; k < 7; k++) for (const s of [-1, 1]) quad(c + s * 4 - 0.4, c + s * 4 + 0.4, z0 + k * st + 1.2, z0 + k * st + 2.6, 0.12, pane, 0)
   quad(c - 2.6, c + 2.6, z0, z0 + 3.3, 0.14, 0x34404a, 0.6)
-  // the canopy along the ground floor
   const cz = z0 + st - 0.2, out = 3.2
   both(d, [f.L(5, 0, cz + 0.6), f.L(f.len - 5, 0, cz + 0.6), f.L(f.len - 5, out, cz + 0.6), f.L(5, out, cz + 0.6)], 0xd27a52, 0.7)
   both(d, [f.L(5, out, cz), f.L(f.len - 5, out, cz), f.L(f.len - 5, out, cz + 0.6), f.L(5, out, cz + 0.6)], terra, 0.7)
   both(d, [f.L(5, 0, cz), f.L(f.len - 5, 0, cz), f.L(f.len - 5, out, cz), f.L(5, out, cz)], 0xa8552f, 0.5)
-  // the name before it: gold letters on a black stone, read from the plaza
-  const sign = f.at(c, 15), sd = tile(sign[0], sign[1])
-  const S = (u: number, v: number, z: number) => P(sign[0] + f.tx * u + f.nx * v, sign[1] + f.ty * u + f.ny * v, z)
-  flat(sd, ring(sign[0], sign[1], 5.2, 16), 0.15, 0xc9c3b6, 1)
-  for (const [v, col] of [[0.35, 0x26272a], [-0.35, 0x26272a]] as const) both(sd, [S(-4, v, 0.15), S(4, v, 0.15), S(4, v, 2.1), S(-4, v, 2.1)], col, 0.8)
-  both(sd, [S(-4, -0.35, 2.1), S(4, -0.35, 2.1), S(4, 0.35, 2.1), S(-4, 0.35, 2.1)], 0x3a3b3f, 0.8)
-  // reading north to south for someone facing the building from the west: the face's u runs north to south
-  "FKG UB".split("").forEach((ch, i) => {
-    const u = (i - 2.5) * 1.15
-    const [lx, ly] = [sign[0] + f.tx * u + f.nx * 0.4, sign[1] + f.ty * u + f.ny * 0.4]
-    letter(sd, ch, lx, ly, f.tx, f.ty, 0.65, 1.1, 0.2, 0.05, 0xe0b43c, 0xb48a26)
-  })
 }
 
 /**
- * The south face of the RSGM (Rumah Sakit Gigi dan Mulut) on Jl. Veteran: the UB emblem and "RSGM" in blue at the
- * top, black louvres over the lower two floors, a red IGD sign at the emergency door (kanal24.co.id, 2025).
+ * The south face of FKG Gedung Kuliah, to the road from Jl. Veteran (SurabayaPost, 2023): three floors of
+ * terracotta piers round grey bays and white windows; above them a wide curtain of blue glass between two
+ * screens of carved terracotta lattice, and "FAKULTAS KEDOKTERAN GIGI" in silver letters along the top.
+ */
+function fkgSouth(tile: (x: number, y: number) => Drawing) {
+  const f = faceFrame(fkg.south[0], fkg.south[1]), len = f.len
+  const d = tile(...f.at(len / 2, 0)), quad = facePainter(d, f)
+  const z0 = 0.45, st = 4, top = fkg.eave, up = z0 + 3 * st
+  quad(0.2, len - 0.2, z0, top + 0.8, 0.05, terra, 0.6)
+  // the lower floors: piers and grey bays, two windows a floor in each
+  const bays = 6, bw = (len - 1) / bays
+  for (let b = 0; b < bays; b++) {
+    const u0 = 0.5 + b * bw
+    quad(u0 + 0.7, u0 + bw - 0.7, z0, up - 0.4, 0.1, 0xd2cfc7, 0.4)
+    for (let k = 0; k < 3; k++) for (const s of [0.3, 0.7]) {
+      const u = u0 + bw * s, sill = z0 + k * st + 1.1
+      quad(u - 0.75, u + 0.75, sill - 0.15, sill + 1.95, 0.14, frame, 0.4)
+      quad(u - 0.6, u + 0.6, sill, sill + 1.8, 0.17, pane, 0)
+    }
+  }
+  for (const z of [z0 + st, z0 + 2 * st, up]) quad(0.2, len - 0.2, z - 0.3, z + 0.3, 0.2, 0xd97a4c, 0.5)
+  // the glass, the full width between the screens
+  const g0 = 10.5, g1 = len - 10.5
+  quad(g0, g1, up + 0.3, top - 0.6, 0.12, 0x4b6a92, 0.6)
+  for (let u = g0; u <= g1 + 0.05; u += (g1 - g0) / 9) d.line([f.L(u, 0.36, up + 0.3), f.L(u, 0.36, top - 0.6)], 0.6, 0x2c3d55)
+  for (let z = up + 0.3; z <= top - 0.5; z += 1.6) d.line([f.L(g0, 0.36, z), f.L(g1, 0.36, z)], 0.5, 0x2c3d55)
+  // the lattice screens: a field of lozenges in a frame
+  for (const [s0, s1] of [[1.5, g0 - 0.6], [g1 + 0.6, len - 1.5]] as const) {
+    quad(s0, s1, up + 0.3, top - 1.2, 0.3, 0xd98a5e, 0.7)
+    const cell = 1.4, cols = Math.max(1, Math.round((s1 - s0) / cell)), cw = (s1 - s0) / cols
+    for (let z = up + 0.3; z + cell <= top - 1.1; z += cell)
+      for (let k = 0; k < cols; k++) {
+        const u = s0 + k * cw + cw / 2, zm = z + cell / 2
+        d.line([f.L(u, 0.55, z), f.L(u + cw / 2, 0.55, zm), f.L(u, 0.55, z + cell), f.L(u - cw / 2, 0.55, zm), f.L(u, 0.55, z)], 0.8, 0xa24a26)
+      }
+  }
+  // the name along the top, over the glass
+  const text = "FAKULTAS KEDOKTERAN GIGI", h = 0.85, step = 0.66
+  for (let i = 0; i < text.length; i++) {
+    const [lx, ly] = f.at(len / 2 + (i - (text.length - 1) / 2) * step, 0.5)
+    letter(d, text[i]!, lx, ly, f.tx, f.ty, top - 0.35, h, 0.15, 0.04, 0xe4e6e8, 0xb8bcc0)
+  }
+}
+
+/**
+ * The faculty's name board on the corner of the road in from Jl. Veteran (lpmkavling10.com 2022,
+ * SurabayaPost 2023): a broad panel of gold on one grey post, the UB emblem in blue at its head and the name in
+ * steel letters, "FAKULTAS / KEDOKTERAN GIGI / UNIVERSITAS BRAWIJAYA", facing the road.
+ */
+function fkgSign(tile: (x: number, y: number) => Drawing) {
+  const f = faceFrame(fkg.south[0], fkg.south[1]), [x, y] = f.at(f.len * 0.72, 9)
+  const d = tile(x, y)
+  const S = (u: number, v: number, z: number) => P(x + f.tx * u + f.nx * v, y + f.ty * u + f.ny * v, z)
+  block(d, x, y, 0.5, 0.5, 0, 1.1, 0x8d8f91, 0.6)
+  const gold = 0xb89c45, w = 1.9, z0 = 1.1, z1 = 4.4
+  for (const v of [0.2, -0.2]) both(d, [S(-w, v, z0), S(w, v, z0), S(w, v, z1), S(-w, v, z1)], gold, 0.8)
+  both(d, [S(-w, -0.2, z1), S(w, -0.2, z1), S(w, 0.2, z1), S(-w, 0.2, z1)], 0x9c843a, 0.8)
+  for (const u of [-w, w]) both(d, [S(u, -0.2, z0), S(u, 0.2, z0), S(u, 0.2, z1), S(u, -0.2, z1)], 0x9c843a, 0.8)
+  // the emblem: a blue shield rimmed in gold
+  const shield = (r: number, v: number) => [S(0, v, 3.35 - r * 0.95), S(r * 0.7, v, 3.35 - r * 0.45), S(r * 0.72, v, 3.35 + r * 0.55), S(0, v, 3.35 + r * 0.75), S(-r * 0.72, v, 3.35 + r * 0.55), S(-r * 0.7, v, 3.35 - r * 0.45)]
+  both(d, shield(0.8, 0.24), 0xd8b84a, 0.4)
+  both(d, shield(0.66, 0.26), 0x1d3a8f, 0)
+  d.line([S(0, 0.28, 2.95), S(0, 0.28, 3.75)], 1.6, 0xe0bd4a)
+  // the name, three lines, read facing the board: the board's u runs as the face does
+  const lines = [["FAKULTAS", 2.25, 0.36], ["KEDOKTERAN GIGI", 1.8, 0.3], ["UNIVERSITAS BRAWIJAYA", 1.4, 0.22]] as const
+  for (const [t, z, h] of lines) {
+    const step = h * 1.08
+    for (let i = 0; i < t.length; i++) {
+      const u = (i - (t.length - 1) / 2) * step
+      letter(d, t[i]!, x + f.tx * u + f.nx * 0.24, y + f.ty * u + f.ny * 0.24, f.tx, f.ty, z, h, Math.max(0.05, h * 0.18), 0.02, 0xdfe1e3, 0xb0b3b6)
+    }
+  }
+}
+
+/**
+ * The RSGM (Rumah Sakit Gigi dan Mulut) on Jl. Veteran (Kanal24, 2025): a white block. On its south face the
+ * UB emblem and "RSGM" in blue at the top left, dark windows in pairs, a strip of blue glass up the east side,
+ * black louvres over the lower two floors and a red IGD sign at the emergency door; down the west face's south
+ * end a narrow strip of dark glass.
  */
 function rsgmFront(tile: (x: number, y: number) => Drawing) {
-  const f = faceFrame(rsgmSouth.a, rsgmSouth.b), d = tile(...f.at(f.len / 2, 0))
-  const top = rsgmSouth.eave
+  const f = faceFrame(rsgm.south[0], rsgm.south[1]), d = tile(...f.at(f.len / 2, 0))
+  const quad = facePainter(d, f, 0.1), top = rsgm.eave, len = f.len, st = 3.9
   const disc = Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * Math.PI * 2
     return f.L(4 + Math.cos(a) * 0.9, 0.12, top - 2.4 + Math.sin(a) * 0.9)
@@ -564,13 +658,87 @@ function rsgmFront(tile: (x: number, y: number) => Drawing) {
     const [lx, ly] = f.at(6.2 + i * 1.45, 0.12)
     letter(d, ch, lx, ly, f.tx, f.ty, top - 3.3, 1.8, 0.3, 0.03, 0x1f3f95, 0x1f3f95)
   })
-  for (let u = f.len * 0.45; u < f.len - 1; u += 0.55) d.line([f.L(u, 0.4, 0.6), f.L(u, 0.4, 8.2)], 0.9, 0x1d1e20)
-  d.line([f.L(f.len * 0.45, 0.4, 8.2), f.L(f.len - 1, 0.4, 8.2)], 1, 0x1d1e20)
-  both(d, [f.L(2, 0.15, 3.2), f.L(5.5, 0.15, 3.2), f.L(5.5, 0.15, 4.2), f.L(2, 0.15, 4.2)], 0xc8312e, 0.5)
+  // the windows in pairs, floor by floor above the louvres
+  for (let k = 2; k < 8; k++)
+    for (const u of [len * 0.32, len * 0.5]) for (const s of [-1, 1]) quad(u + s * 1.45 - 1.15, u + s * 1.45 + 1.15, 0.45 + k * st + 1, 0.45 + k * st + 2.7, 0.05, 0x2d3640, 0.4)
+  // the blue glass up the east side
+  quad(len - 8.5, len - 3.5, 0.45 + 2 * st, top - 0.5, 0.06, 0x4f7fc0, 0.6)
+  for (let u = len - 8.5; u <= len - 3.45; u += 1.25) d.line([f.L(u, 0.2, 0.45 + 2 * st), f.L(u, 0.2, top - 0.5)], 0.6, 0x2a3c5a)
+  for (let z = 0.45 + 2 * st; z <= top - 0.4; z += 1.95) d.line([f.L(len - 8.5, 0.2, z), f.L(len - 3.5, 0.2, z)], 0.5, 0x2a3c5a)
+  // the louvres
+  for (let u = len * 0.45; u < len - 1; u += 0.55) d.line([f.L(u, 0.4, 0.6), f.L(u, 0.4, 8.2)], 0.9, 0x1d1e20)
+  d.line([f.L(len * 0.45, 0.4, 8.2), f.L(len - 1, 0.4, 8.2)], 1, 0x1d1e20)
+  // IGD, at the east end, by the door
+  both(d, [f.L(len - 6, 0.6, 3.2), f.L(len - 2.5, 0.6, 3.2), f.L(len - 2.5, 0.6, 4.2), f.L(len - 6, 0.6, 4.2)], 0xc8312e, 0.5)
   "IGD".split("").forEach((ch, i) => {
-    const [lx, ly] = f.at(2.9 + i * 0.85, 0.2)
+    const [lx, ly] = f.at(len - 5.1 + i * 0.85, 0.65)
     letter(d, ch, lx, ly, f.tx, f.ty, 3.35, 0.7, 0.13, 0.01, 0xffffff, 0xffffff)
   })
+  // the other faces: dark windows in pairs, floor by floor, a little apart
+  for (const face of [rsgm.east, rsgm.north, rsgm.west]) {
+    const g = faceFrame(face[0], face[1]), gq = facePainter(tile(...g.at(g.len / 2, 0)), g, 0.1)
+    for (let k = 1; k < 8; k++)
+      for (let u = 5; u < g.len - 6; u += 7) for (const s of [0, 2.5]) gq(u + s, u + s + 2.1, 0.45 + k * st + 1, 0.45 + k * st + 2.6, 0.05, 0x2d3640, 0.4)
+  }
+  const w = faceFrame(rsgm.west[0], rsgm.west[1]), dw = tile(...w.at(w.len - 4, 0))
+  both(dw, [w.L(w.len - 4.2, 0.12, 4.4), w.L(w.len - 3, 0.12, 4.4), w.L(w.len - 3, 0.12, top - 1), w.L(w.len - 4.2, 0.12, top - 1)], 0x27313c, 0.5)
+}
+
+/**
+ * The FKG entrance from Jl. Veteran (KartaView 2714906/569, 2020): two dark stone pillars, each crowned with
+ * three thin white slabs, and a boom across the way between them.
+ */
+function fkgGate(tile: (x: number, y: number) => Drawing) {
+  const y = -446.5
+  for (const x of [16.6, 27.4]) {
+    const d = tile(x, y)
+    block(d, x, y, 1.1, 1.1, 0, 4.4, 0x3b3d41, 0.7)
+    for (const z of [3.2, 3.75, 4.3]) block(d, x, y, 1.7, 1.7, z, z + 0.14, 0xeeeeea, 0.5)
+    block(d, x, y, 0.7, 0.7, 4.44, 5.1, 0x3b3d41, 0.6)
+  }
+  liftGate(tile(18.2, y), 18.2, y, 1, 8)
+}
+
+/**
+ * Along Jl. Veteran on the campus side (KartaView 2020): the kerb painted black and white, a broad pavement of
+ * red-brown blocks behind it, and solar street lamps on it.
+ */
+function veteranKerb(tile: (x: number, y: number) => Drawing) {
+  for (let i = 0; i + 1 < veteranNorth.length; i++) {
+    const [ax, ay] = veteranNorth[i]!, [bx, by] = veteranNorth[i + 1]!
+    const len = Math.hypot(bx - ax, by - ay), tx = (bx - ax) / len, ty = (by - ay) / len
+    // north of the carriageway: its left going east
+    const nx = -ty, ny = tx
+    for (let s = 0; s < len - 0.5; s += 1) {
+      const x = ax + tx * s + nx * 6.15, y = ay + ty * s + ny * 6.15
+      // the gap where the road to FKG leaves
+      if (x > 14 && x < 30) continue
+      const d = tile(x, y), e = 0.5
+      flat(d, [[x, y], [x + tx * e * 2, y + ty * e * 2], [x + tx * e * 2 + nx * 0.3, y + ty * e * 2 + ny * 0.3], [x + nx * 0.3, y + ny * 0.3]], 0.3, Math.floor(s) % 2 ? 0xf2f1ec : 0x2b2c2e, 0.3)
+    }
+    for (let s = 0; s < len; s += 6) {
+      const e = Math.min(len, s + 6)
+      const p = (t: number, o: number): readonly [number, number] => [ax + tx * t + nx * o, ay + ty * t + ny * o]
+      const m = p((s + e) / 2, 8)
+      if (m[0] > 14 && m[0] < 30) continue
+      flat(tile(m[0], m[1]), [p(s, 6.45), p(e, 6.45), p(e, 10), p(s, 10)], 0.11, 0xb98b74, 0)
+    }
+    for (let s = 10; s < len - 3; s += 26) {
+      const x = ax + tx * s + nx * 7, y = ay + ty * s + ny * 7
+      if (x > 10 && x < 34) continue
+      solarLamp(tile, x, y, nx, ny)
+    }
+  }
+}
+
+/** A street lamp with its solar panel: a tall grey pole, the panel tilted at its top, the lamp out over the road. */
+function solarLamp(tile: (x: number, y: number) => Drawing, x: number, y: number, nx: number, ny: number) {
+  const d = tile(x, y)
+  d.line([P(x, y, 0), P(x, y, 8)], 1.4, 0x7c8084)
+  d.line([P(x, y, 7.6), P(x - nx * 1.8, y - ny * 1.8, 8.1)], 1.1, 0x7c8084)
+  d.ellipsoid((x - nx * 1.9) / CELL_M, -(y - ny * 1.9) / CELL_M, 8.05 * PX, 0.3 / CELL_M, 0.3 / CELL_M, 0.1 * PX, 0xf4f1e2, 0.5, undefined, 8)
+  const tx = ny, ty = -nx
+  both(d, [P(x - tx * 0.7, y - ty * 0.7, 8.2), P(x + tx * 0.7, y + ty * 0.7, 8.2), P(x + tx * 0.7 + nx * 0.6, y + ty * 0.7 + ny * 0.6, 8.75), P(x - tx * 0.7 + nx * 0.6, y - ty * 0.7 + ny * 0.6, 8.75)], 0x223a66, 0.6)
 }
 
 /**
@@ -598,6 +766,7 @@ function wayToFkg(tile: (x: number, y: number) => Drawing) {
     for (let s = 8; s < len - 4; s += 16) lamp(tile, ax + tx * s + ox, ay + ty * s + oy)
   }
   portal(tile, -113, -401)
+  directory(tile, -126.5, -413)
   signFkg(tile, -106, -345, 0, -1)
 }
 
@@ -607,6 +776,18 @@ function lantern(tile: (x: number, y: number) => Drawing, x: number, y: number) 
   box(d, x - 0.22, x + 0.22, y - 0.22, y + 0.22, 0, 1.25, 0x55585c, 0.5)
   box(d, x - 0.3, x + 0.3, y - 0.3, y + 0.3, 1.25, 1.38, 0x3f4245, 0.5)
   d.ellipsoid(x / CELL_M, -y / CELL_M, 1.62 * PX, 0.2 / CELL_M, 0.2 / CELL_M, 0.22 * PX, 0xf1ead2, 0.5, undefined, 8)
+}
+
+/**
+ * The grey board on the west verge of the way in, facing those leaving by the Veteran gate: a heading and the
+ * faculties down it in white (KartaView 2443382/198, 2020).
+ */
+function directory(tile: (x: number, y: number) => Drawing, x: number, y: number) {
+  const d = tile(x, y)
+  for (const u of [-0.55, 0.55]) d.line([P(x + u, y, 0), P(x + u, y, 0.5)], 1.6, 0x6d7075)
+  box(d, x - 0.7, x + 0.7, y - 0.08, y + 0.08, 0.5, 2.9, 0x8e9296, 0.6)
+  d.line([P(x - 0.55, y + 0.1, 2.65), P(x + 0.4, y + 0.1, 2.65)], 1.6, 0xffffff)
+  for (let k = 0; k < 6; k++) d.line([P(x - 0.55, y + 0.1, 2.3 - k * 0.27), P(x + 0.2 - (k % 3) * 0.12, y + 0.1, 2.3 - k * 0.27)], 0.8, 0xf2f2f2)
 }
 
 /** The tall blue portal frame on the verge, facing along the way. */

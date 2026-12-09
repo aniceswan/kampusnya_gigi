@@ -98,7 +98,7 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   [/^FKG Kuliah$/i, { style: "limas", levels: 7, wall: [0xc8683f, 0x9c4f30], floorBand: 0xd4d1ca, roof: 0x3f4144, photo: "mokalmakiljaya.com: Gedung FKG UB (2023)" }],
   // FKG A on Jl. Veteran: two floors of white under a long dark-brown hipped roof (KartaView, June 2020)
   [/^FKG A$/i, { style: "limas", levels: 2, wall: [0xf0eee8, 0xc6c3bb], roof: 0x4a3d35, floorBand: 0xc9c5bc, photo: "KartaView 2714906/569 (2020)" }],
-  [/^FKG RSGM$/i, { style: "modern", levels: 8, wall: [0xeee8db, 0xc5bdac], glassStrip: true, photo: "kanal24.co.id: RSGM UB" }],
+  [/^FKG RSGM$/i, { style: "modern", levels: 8, wall: [0xf4f4f1, 0xcfd0cd], plain: true, photo: "kanal24.co.id: RSGM UB" }],
   // FIA: Gedung A four floors of cream with terracotta columns and a dark glass stair drum; Gedung B six
   // floors of pale grey over a dark granite base; the Gelanggang Prestasi (2021) a wall of blue-grey glass
   [/^FIA A$/i, { style: "limas", wall: [0xf2ead6, 0xc8bfa9], band: 0xb8583a, roof: 0x7a5a4c, photo: "Flickr ub_pictures: FIA" }],

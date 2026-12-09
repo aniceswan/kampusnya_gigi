@@ -19,6 +19,8 @@ export interface Look {
   readonly screen?: boolean
   readonly glassStrip?: boolean
   readonly fins?: boolean
+  /** Dinding polos tanpa pita jendela: jendelanya digambar sendiri (RSGM UB, di `ub-landmarks.ts`). */
+  readonly plain?: boolean
   readonly band?: number
   /** Pita berwarna di bawah jendela tiap lantai. */
   readonly floorBand?: number

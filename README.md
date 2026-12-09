@@ -26,7 +26,7 @@ berbata ekspos ("konsep Majapahit"). Di cakrawala: Arjuno–Welirang, Panderman,
   ujung barat Lapangan Rektorat, di kiri dan kanan tiang bendera; mahkota rangka putih berhuruf emas "FEB" dan
   podium granit hitam Gedung Utama FEB, pedimen merah marun Fakultas Hukum, bingkai batu undakan candi di dinding
   Masjid Raden Patah; fasad barat FKG Gedung Kuliah (sayap berbingkai terakota, tirai kaca biru, kanopi) dengan
-  batu nama emas "FKG UB", papan RSGM dan IGD, lampu jalan dan papan arah "FKG" dari gerbang Veteran (Tugu UB menurut foto Wikimedia Commons:
+  papan nama emas FKG di sudut jalan masuknya, sisi selatan berkisi terakota dan bertulisan "FAKULTAS KEDOKTERAN GIGI", papan RSGM dan IGD, lampu jalan dan papan arah "FKG" dari gerbang Veteran (Tugu UB menurut foto Wikimedia Commons:
   kubus tembaga berlubang yang berdiri di satu sudutnya); Candi Ketawanggede.
 - Rupa gedung (`src/kampus/data/ub/looks.ts`): FILKOM menurut model Sketchfab gedung-gedungnya (hanya acuan,
   tidak disertakan), gedung baru FIA menurut foto berita; FEB, FH, FT, FBiPK, FPIK, FAST, FTAB, FK, Samantha
