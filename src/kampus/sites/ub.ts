@@ -8,8 +8,8 @@ import { ubLandmarks } from "./ub-landmarks.ts"
 export const site: Site = {
   id: "ub",
   brand: "Tinta Brawijaya",
-  tagline: "Kampus UB · skala asli",
-  short: "Kampus UB",
+  tagline: "Kampus Naya · skala asli",
+  short: "Kampus Naya",
   city: "Kota Malang",
   lede: "Kampus Universitas Brawijaya, Malang, dalam skala asli: gedung, jalan dan taman dari OpenStreetMap.",
   walkNote: "Masuk dari gerbang Jl. Veteran, setinggi mata",
