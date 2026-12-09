@@ -10,6 +10,7 @@ import { inside } from "../src/kampus/geo.ts"
 import { Drawing } from "../src/render/pixi3d/assets/primitives.ts"
 import { vertex3 } from "../src/render/pixi3d/assets/space.ts"
 import { makePerson } from "../src/render/pixi3d/assets/people.ts"
+import { CELL_M, PX } from "../src/kampus/ink.ts"
 import { P } from "../src/kampus/ink.ts"
 
 const campus = loadCampus(site)
@@ -120,4 +121,33 @@ test("UB: the unnamed hall by the way in takes its look from the street photos, 
   const hall = c.buildings.find((b) => b.id === 395819953)
   assert.equal(hall?.look?.roof, 0x2d58b0)
   assert.equal(c.buildings.find((b) => b.name === "FKG A")?.levels, 2)
+})
+
+test("UB: no landmark stands inside a building, and the trees keep out of the porch of Fakultas Hukum", async () => {
+  const { ubLandmarks } = await import("../src/kampus/sites/ub-landmarks.ts")
+  const c = loadCampus(site)
+  const ins = (x: number, y: number, r: ReadonlyArray<readonly [number, number]>) => {
+    let o = false
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [xi, yi] = r[i]!, [xj, yj] = r[j]!
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) o = !o
+    }
+    return o
+  }
+  const edge = (x: number, y: number, r: ReadonlyArray<readonly [number, number]>) => {
+    let m = Infinity
+    for (let i = 0; i < r.length; i++) {
+      const [ax, ay] = r[i]!, [bx, by] = r[(i + 1) % r.length]!, dx = bx - ax, dy = by - ay
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+      m = Math.min(m, Math.hypot(x - ax - t * dx, y - ay - t * dy))
+    }
+    return m
+  }
+  const record = new Drawing("landmarks", "landmarks", "")
+  site.landmarks!.draw(() => record)
+  const points = [...record.asset.faces.flatMap((f) => f.points), ...record.asset.strokes.flatMap((st) => st.points)].map((v) => [v[0] * CELL_M, -v[1] * CELL_M, v[2] / PX] as const)
+  assert.ok(points.length > 1000)
+  const inside = points.filter(([x, y, z]) => c.buildings.some((b) => z < b.eave - 0.5 && ins(x, y, b.footprint) && edge(x, y, b.footprint) > 0.8))
+  assert.deepEqual(inside.slice(0, 3), [])
+  assert.ok(ubLandmarks.clear(-94, 139))
 })

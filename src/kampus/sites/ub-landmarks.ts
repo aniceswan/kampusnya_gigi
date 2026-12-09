@@ -38,11 +38,14 @@ const gapura = { x: -128, y: -465.5, half: 13 }
 const love = { x: -105, y: -70 }
 /** Tugu UB, the copper "cube", north of the flagpole beyond the same path (placed likewise). */
 const kubus = { x: -103, y: -51 }
-const candi = { x: -237, y: 559 }
+const candi = { x: -234, y: 559 }
 /** Gedung Utama FEB: the crown on its tower (the roof's peak) and the podium at the tip of its southern prong. */
 const feb = { x: -46.23, y: 11.15, top: 52.95, podium: { x: -48.4, y: -2.6 } }
-/** Fakultas Hukum Gedung A: the middle of its eastern face, on the road, and that face's direction. */
-const fh = { x: -65.3, y: 136, tx: 0.183, ty: 0.983 }
+/**
+ * Fakultas Hukum Gedung A: the middle of its western face, where the satellite shows the porch over the loop of
+ * road that drops people at the door, and that face's direction.
+ */
+const fh = { x: -89.15, y: 140.3, tx: -0.168, ty: -0.985 }
 /** FKG Gedung Kuliah's faces (OSM, anticlockwise: each runs with the building on its left), and the RSGM's. */
 const fkg = {
   west: [[-1.8, -342.1], [-8.8, -397.9]],
@@ -69,6 +72,8 @@ const clearings: ReadonlyArray<(x: number, y: number) => boolean> = [
   (x, y) => Math.hypot(x - rektoratFlag.x, y - rektoratFlag.y) < 3,
   (x, y) => Math.abs(x - love.x) < 4 && Math.abs(y - love.y) < 7,
   (x, y) => Math.abs(x - kubus.x) < 4.5 && Math.abs(y - kubus.y) < 4.5,
+  // under the porch of Fakultas Hukum Gedung A
+  (x, y) => Math.hypot(x - (fh.x + fh.ty * 4.5), y - (fh.y - fh.tx * 4.5)) < 7.5,
   // the open ground west of FKG Gedung Kuliah
   (x, y) => x > -36 && x < -9 && y > -396 && y < -344,
   (x, y) => x > -149 && x < -106 && y > -472 && y < -430,
@@ -432,7 +437,8 @@ function fhPortico(d: Drawing) {
   const { x, y, tx, ty } = fh
   const nx = ty, ny = -tx
   const L = (u: number, v: number, z: number) => P(x + tx * u + nx * v, y + ty * u + ny * v, z)
-  const half = 6.5, out = 4.6, zc = 8, ze = 9.3, apex = 12.6
+  // out far enough that the columns stand beyond the loop road, the porch over it
+  const half = 6.5, out = 8.4, zc = 8, ze = 9.3, apex = 12.6
   const ochre = 0xd6a752, white = 0xf3f0e8, red = 0xa63c46
   for (let k = 0; k < 4; k++) {
     const u = -half + 1 + (k * (2 * half - 2)) / 3
@@ -616,7 +622,7 @@ function fkgSouth(tile: (x: number, y: number) => Drawing) {
  * steel letters, "FAKULTAS / KEDOKTERAN GIGI / UNIVERSITAS BRAWIJAYA", facing the road.
  */
 function fkgSign(tile: (x: number, y: number) => Drawing) {
-  const f = faceFrame(fkg.south[0], fkg.south[1]), [x, y] = f.at(f.len * 0.72, 9)
+  const f = faceFrame(fkg.south[0], fkg.south[1]), [x, y] = f.at(f.len * 0.72, 5)
   const d = tile(x, y)
   const S = (u: number, v: number, z: number) => P(x + f.tx * u + f.nx * v, y + f.ty * u + f.ny * v, z)
   block(d, x, y, 0.5, 0.5, 0, 1.1, 0x8d8f91, 0.6)
@@ -689,14 +695,15 @@ function rsgmFront(tile: (x: number, y: number) => Drawing) {
  * three thin white slabs, and a boom across the way between them.
  */
 function fkgGate(tile: (x: number, y: number) => Drawing) {
-  const y = -446.5
-  for (const x of [16.6, 27.4]) {
+  // north of Jl. Veteran's kerb, either side of the road in
+  const y = -443.2
+  for (const x of [16.8, 26.6]) {
     const d = tile(x, y)
     block(d, x, y, 1.1, 1.1, 0, 4.4, 0x3b3d41, 0.7)
     for (const z of [3.2, 3.75, 4.3]) block(d, x, y, 1.7, 1.7, z, z + 0.14, 0xeeeeea, 0.5)
     block(d, x, y, 0.7, 0.7, 4.44, 5.1, 0x3b3d41, 0.6)
   }
-  liftGate(tile(18.2, y), 18.2, y, 1, 8)
+  liftGate(tile(18.2, y), 18.2, y, 1, 7.6)
 }
 
 /**
@@ -766,7 +773,7 @@ function wayToFkg(tile: (x: number, y: number) => Drawing) {
     for (let s = 8; s < len - 4; s += 16) lamp(tile, ax + tx * s + ox, ay + ty * s + oy)
   }
   portal(tile, -113, -401)
-  directory(tile, -126.5, -413)
+  directory(tile, -126.8, -421)
   signFkg(tile, -106, -345, 0, -1)
 }
 
