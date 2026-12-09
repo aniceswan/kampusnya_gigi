@@ -20,6 +20,8 @@ export interface Look {
   readonly glassStrip?: boolean
   readonly fins?: boolean
   readonly band?: number
+  /** Pita berwarna di bawah jendela tiap lantai. */
+  readonly floorBand?: number
   /** Atap limas bersusun (tingkat di atas atap utama) dan menara runcing di puncaknya. */
   readonly tiers?: number
   readonly spire?: boolean

@@ -3,6 +3,7 @@ import { buildingInfo, campusStory } from "../data/ub/info.ts"
 import { campusLook, looks } from "../data/ub/looks.ts"
 import { OSM_CAMPUS } from "../data/ub/osm.ts"
 import type { Site } from "../site.ts"
+import { ubLandmarks } from "./ub-landmarks.ts"
 
 export const site: Site = {
   id: "ub",
@@ -18,10 +19,11 @@ export const site: Site = {
   campusLook,
   story: campusStory,
   info: buildingInfo,
+  landmarks: ubLandmarks,
   // from the south-east over Jl. Veteran, the Rektorat and its lawn in the middle
   home: { x: -60, y: -90, heading: 160, elevation: 40, zoom: 0.8 },
-  // the main gate on Jl. Veteran, facing north into the campus
-  gate: { x: -128, y: -420, heading: 10 },
+  // the island in Jl. Veteran before the main gate, behind the goddess, facing north into the campus
+  gate: { x: -124.5, y: -498, heading: -4 },
   avenues: /Veteran|Soekarno|Hatta|MT\.? Haryono|Mayjend|Panjaitan|Bendungan|Sumbersari/i,
   // round Malang: Arjuno–Welirang to the north-west, Panderman and Kawi–Butak to the west,
   // the Tengger caldera (Bromo) to the east and Semeru, Java's highest, far to the south-east

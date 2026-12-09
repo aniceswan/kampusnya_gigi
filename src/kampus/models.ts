@@ -15,6 +15,8 @@ import type { Door } from "./walk.ts"
 import type { Xy } from "./types.ts"
 
 const ink = palette.ink
+/** Lis papan bercat merah pada atap-atap sirap kampus. */
+const trim = 0xa8443a
 const glass = 0xa9c6dd, glassDark = 0x8fb0c8, sirap = 0x5c4a3e, genteng = 0xb5654a, teak = 0x8a6440
 const plinthBright = 0xcfd0c8, plinthDark = 0xa3a59d
 /** Dinding kampus: putih gading. */
@@ -57,8 +59,22 @@ function gabletRoof(d: Drawing, r: Rect, grow: number, ze: number, zr: number, c
     d.face([R(r, -k, s * g, zg), R(r, k, s * g, zg), R(r, k, 0, zr), R(r, -k, 0, zr)], slopeColor(r, 0, s, color), 0.6)
     d.face([R(r, s * L, -W, ze), R(r, s * L, W, ze), R(r, s * k, g, zg), R(r, s * k, -g, zg)], slopeColor(r, s, 0, color), 1)
     d.face([R(r, s * k, -g, zg), R(r, s * k, g, zg), R(r, s * k, 0, zr)], mix(teak, 0xffffff, 0.55), 1)
+    // red-painted bargeboards up the gable, the ridge's end swept up into a horn (as on the old campus buildings)
+    d.line([R(r, s * (k + 0.25), -g - 0.25, zg - 0.1), R(r, s * (k + 0.25), 0, zr + 0.15), R(r, s * (k + 0.25), g + 0.25, zg - 0.1)], 1.4, trim)
+    d.line([R(r, s * (k - 0.6), 0, zr), R(r, s * (k + 0.7), 0, zr + Math.min(1.6, (zr - ze) * 0.22))], 1.6, ink)
   }
   d.line([R(r, -k, 0, zr), R(r, k, 0, zr)], 1.5)
+}
+
+/** Lis papan merah di tepi bawah atap. */
+function eaveTrim(d: Drawing, r: Rect, grow: number, z: number) {
+  const c = rectCorners(r, grow)
+  d.line([...c, c[0]!].map(([x, y]) => P(x, y, z)), 1.1, trim)
+}
+/** Arah hadap (di peta) sisi (du, dv) persegi `r`. */
+const dirOf = (r: Rect, du: number, dv: number): [number, number] => {
+  const c = Math.cos(r.angle), s = Math.sin(r.angle)
+  return [du * c - dv * s, du * s + dv * c]
 }
 
 /** Lis atap miring (atap tumpang) dari persegi luar setinggi zo ke persegi dalam setinggi zi. */
@@ -166,6 +182,8 @@ export function drawBuilding(d: Drawing, b: Building, doorAt?: Door) {
     case "labtek": return labtek(d, b, doorAt)
     case "salman": return salman(d, b, doorAt)
     case "modern": return modern(d, b, doorAt)
+    case "kubah": return kubah(d, b)
+    case "menara": return menara(d, b)
     case "limas": return limas(d, b, doorAt)
     case "perpus": return perpus(d, b, doorAt)
     case "cc": return campusCentre(d, b, doorAt)
@@ -205,18 +223,40 @@ export function drawBuilding(d: Drawing, b: Building, doorAt?: Door) {
     }
     case "tumpang": {
       flat(d, ring, b.eave, 0xd8d3c6, 0)
-      const zs = b.eave + Math.min(1.8, rise * 0.22), band = Math.min(1.4, rise * 0.15)
-      skirt(d, r, 1.5, b.eave - 0.3, -1.0, zs, b.look?.roof ?? sirap)
-      rectWalls(d, r, -1.0, zs, zs + band, colors, 0.8)
-      const c = rectCorners(r, -1.0)
-      for (let k = 0; k < 4; k++) {
-        const a = c[k]!, e = c[(k + 1) % 4]!, l = Math.hypot(e[0] - a[0], e[1] - a[1])
-        for (let s = 1.6; s < l - 1; s += 2.4) {
-          const p0 = along(a, e, s - 0.7), p1 = along(a, e, s + 0.7)
-          d.face([P(p0[0], p0[1], zs + band * 0.2), P(p1[0], p1[1], zs + band * 0.2), P(p1[0], p1[1], zs + band * 0.8), P(p0[0], p0[1], zs + band * 0.8)], glassDark, 0.4)
+      // one shingled roof per wing (L, T and U shaped buildings), each as high as its wing is wide
+      const peak = (w: Rect) => 1.6 + Math.min(w.width * 0.38, 9), most = Math.max(...b.wings.map(peak))
+      for (const w of b.wings) {
+        const wrise = rise * (peak(w) / most)
+        const zs = b.eave + Math.min(1.8, wrise * 0.22), band = Math.min(1.4, wrise * 0.15)
+        skirt(d, w, 1.5, b.eave - 0.3, -1.0, zs, b.look?.roof ?? sirap)
+        eaveTrim(d, w, 1.5, b.eave - 0.3)
+        rectWalls(d, w, -1.0, zs, zs + band, colors, 0.8)
+        const c = rectCorners(w, -1.0)
+        for (let k = 0; k < 4; k++) {
+          const a = c[k]!, e = c[(k + 1) % 4]!, l = Math.hypot(e[0] - a[0], e[1] - a[1])
+          for (let s = 1.6; s < l - 1; s += 2.4) {
+            const p0 = along(a, e, s - 0.7), p1 = along(a, e, s + 0.7)
+            d.face([P(p0[0], p0[1], zs + band * 0.2), P(p1[0], p1[1], zs + band * 0.2), P(p1[0], p1[1], zs + band * 0.8), P(p0[0], p0[1], zs + band * 0.8)], glassDark, 0.4)
+          }
         }
+        gabletRoof(d, w, -0.4, zs + band, b.eave + wrise, b.look?.roof ?? sirap)
       }
-      gabletRoof(d, r, -0.4, zs + band, b.top, b.look?.roof ?? sirap)
+      break
+    }
+    case "pelana": {
+      // a plain gable over the whole length, its ends filled with wall (Lab Fisika Dasar, Lab Struktur dan Bahan)
+      flat(d, ring, b.eave, 0xd8d3c6, 0)
+      const L = r.length / 2 + 0.8, W = r.width / 2 + 0.9, roof = b.look?.roof ?? 0x5f6266
+      for (const s of [-1, 1] as const) {
+        d.face([R(r, -L, s * W, b.eave - 0.2), R(r, L, s * W, b.eave - 0.2), R(r, L, 0, b.top), R(r, -L, 0, b.top)], slopeColor(r, 0, s, roof), 1)
+        d.face([R(r, s * (L - 0.8), -W + 0.9, b.eave), R(r, s * (L - 0.8), W - 0.9, b.eave), R(r, s * (L - 0.8), 0, b.top - 0.15)], lit(colors[0], colors[1], ...dirOf(r, s, 0)), 1)
+      }
+      d.line([R(r, -L, 0, b.top), R(r, L, 0, b.top)], 1.4)
+      if (b.look?.band) {
+        // a coloured panel over one end, as Lab Fisika Dasar's maroon side
+        const W2 = r.width / 2 + 0.12
+        d.face([R(r, -r.length / 2 - 0.12, -W2 * 0.8, b.base), R(r, -r.length / 2 - 0.12, W2 * 0.8, b.base), R(r, -r.length / 2 - 0.12, W2 * 0.8, b.eave), R(r, -r.length / 2 - 0.12, -W2 * 0.8, b.eave)], b.look.band, 1)
+      }
       break
     }
     case "tajug": {
@@ -329,6 +369,7 @@ function labtek(d: Drawing, b: Building, doorAt?: Door) {
   windows(d, ring, floorsOf(b, 1), { w: 1.9, pitch: 2.6, sill: 0.9 * fk, head: 2.7 * fk, color: glass, band: true })
   // a skirt of shingles at every floor, the Labteks' signature
   for (let z = g; z < b.eave - 0.5; z += step) skirt(d, r, 1.5, z, 0.05, z + Math.min(1.1, step * 0.28), sirap)
+  bougainvillea(d, b, r, g, step)
   // the roof: a wide skirt, a clerestory, a gablet roof
   flat(d, ring, b.eave, 0xd8d3c6, 0)
   const zs = b.eave + 1.4
@@ -430,6 +471,11 @@ function modern(d: Drawing, b: Building, doorAt?: Door) {
   const floors = floorsOf(b), fk = Math.min(1, floorStep(b) / b.storey)
   windows(d, ring, floors, { w: 1.8, pitch: 2.6, sill: 0.9 * fk, head: 2.7 * fk, color: glassDark, band: true })
   for (const f of floors.slice(1)) d.line([...ring, ring[0]!].map(([x, y]) => P(x, y, f)), 0.7, ink, 0.5)
+  if (look?.floorBand) {
+    // a coloured band along every floor under its windows (Labtek III's orange)
+    const out = insetRing(ring, -0.1), dark = mix(look.floorBand, 0x000000, 0.2)
+    for (const f of [...floors.slice(1), b.eave]) walls(d, out, f - 0.55, f + (f < b.eave ? 0.85 * fk : 0.6), [look.floorBand, dark], 0.5)
+  }
   if (doorAt) door(d, ring, doorAt.at, 2.4, 2.7, b.base)
   const top = b.eave, hi = b.base + floorStep(b) * Math.max(1, Math.floor(b.levels / 2))
   for (const s of [-1, 1] as const) {
@@ -537,4 +583,66 @@ function campusCentre(d: Drawing, b: Building, doorAt?: Door) {
   for (let k = 0; k < 4; k++) wall(d, slab[k]!, slab[(k + 1) % 4]!, b.eave, b.eave + 0.6, 0xfbfbf8, 0xd3d2cc, 1)
   flat(d, slab, b.eave + 0.6, 0xeeede8, 0.8)
   flat(d, slab, b.eave, 0xd9d8d2, 0)
+}
+
+/** Amphitheater: kubah membran putih di atas lantai panggung yang ditinggikan. */
+function kubah(d: Drawing, b: Building) {
+  const r = b.rect, [cx, cy] = onRect(r, 0, 0)
+  walls(d, b.footprint, 0, b.base, [plinthBright, plinthDark], 0.9)
+  flat(d, b.footprint, b.base, 0xe2ddd2, 0.6)
+  d.ellipsoid(cx / CELL_M, -cy / CELL_M, b.base * 10, (r.length / 2) / CELL_M, (r.width / 2) / CELL_M, (b.top - b.base) * 10, 0xf6f5f0, 1, 0xffffff, 12)
+  for (let k = -2; k <= 2; k++) {
+    // the membrane's ribs
+    const pts = Array.from({ length: 9 }, (_, i) => {
+      const t = -Math.PI / 2 + (i / 8) * Math.PI, u = (Math.sin(t) * r.length) / 2, v = (k / 3) * (r.width / 2) * Math.cos(t)
+      return R(r, u, v, b.base + Math.cos(t) * Math.sqrt(Math.max(0, 1 - (k / 3) ** 2)) * (b.top - b.base))
+    })
+    d.line(pts, 0.6, 0xb9b8b0)
+  }
+}
+
+/**
+ * Bugenvil yang menjuntai dari lis tiap lantai Labtek Kembar (ungu-magenta di foto Plawid dan Labtek VIII):
+ * gumpalan bunga di tepi lis, sebagian sisi saja, tetap untuk tiap gedung.
+ */
+function bougainvillea(d: Drawing, b: Building, r: Rect, from: number, step: number) {
+  const blooms = [0xc24f97, 0xa8458a, 0xd56aa9], leaf = 0x5f8f45
+  const L = r.length / 2, W = r.width / 2 + 1.55
+  let k = 0
+  for (let z = from; z < b.eave - 0.5; z += step)
+    for (const side of [-1, 1] as const)
+      for (let u = -L + 2; u < L - 2; u += 4.5) {
+        const h = Math.sin((b.id % 9973) * 0.37 + ++k * 12.9898) * 43758.5453, f = h - Math.floor(h)
+        if (f > 0.42) continue
+        const w = 1.6 + f * 3, drop = 0.9 + f * 2.2, c = blooms[k % 3]!
+        d.face([R(r, u, side * W, z + 0.05), R(r, u + w, side * W, z + 0.05), R(r, u + w * 0.85, side * (W + 0.15), z - drop * 0.7), R(r, u + w * 0.3, side * (W + 0.15), z - drop), R(r, u + 0.1, side * (W + 0.1), z - drop * 0.5)], c, 0.5)
+        if (f < 0.2) d.face([R(r, u + w * 0.2, side * (W + 0.05), z + 0.05), R(r, u + w * 0.6, side * (W + 0.05), z + 0.05), R(r, u + w * 0.45, side * (W + 0.2), z - drop * 0.45)], leaf, 0.4)
+      }
+}
+
+/**
+ * Menara bata merah berkisi: pita putih di tiap lantai, tiang putih di antara bukaannya yang gelap, lis putih
+ * di puncak, kubah emas di atas tabung putih (menara di sisi Masjid Raden Patah UB, foto udara Commons
+ * "Universitas-Brawijaya-tampak-dari-atas.jpg").
+ */
+function menara(d: Drawing, b: Building) {
+  const brick: readonly [number, number] = [0xb65a3c, 0x8a3f2a], white: readonly [number, number] = [0xf1ede2, 0xc9c3b3]
+  const ring = b.footprint, out = insetRing(ring, -0.12), gold = 0xd8b24a
+  walls(d, ring, 0, b.eave, brick)
+  for (let z = 3.6; z < b.eave - 1; z += 3.6) walls(d, out, z, z + 0.45, white, 0.6)
+  // white piers between the dark openings, all the way up
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!, c = ring[(i + 1) % ring.length]!, l = Math.hypot(c[0] - a[0], c[1] - a[1])
+    for (let s = 1.6; s < l - 0.8; s += 1.8) {
+      const [x, y] = along(a, c, s, 0.14)
+      d.line([P(x, y, 0.5), P(x, y, b.eave)], 1.6, 0xefebe0)
+    }
+  }
+  const crown = insetRing(ring, -0.35)
+  walls(d, crown, b.eave, b.eave + 1.1, white)
+  flat(d, crown, b.eave + 1.1, 0xe9e4d8, 0.8)
+  const [cx, cy] = onRect(b.rect, 0, 0), r = b.rect.width * 0.5
+  d.cylinder(cx / CELL_M, -cy / CELL_M, (r * 0.62) / CELL_M, (b.eave + 1.1) * 10, 3.5 * 10, 0xefebe0, 0xf6f3ea, 1, 12)
+  d.ellipsoid(cx / CELL_M, -cy / CELL_M, (b.eave + 4.6) * 10, (r * 0.66) / CELL_M, (r * 0.66) / CELL_M, r * 0.75 * 10, gold, 1, 0xf0d27a, 12)
+  d.line([P(cx, cy, b.eave + 4.6 + r * 0.7), P(cx, cy, b.top)], 1.4, gold)
 }

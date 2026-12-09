@@ -5,6 +5,7 @@
 import type { Building } from "./campus.ts"
 import type { BuildingInfo } from "./data/info.ts"
 import type { Look } from "./data/looks.ts"
+import type { Drawing } from "../render/pixi3d/assets/primitives.ts"
 import type { OsmCampus } from "./types.ts"
 
 export type SiteId = "ub"
@@ -35,6 +36,14 @@ export interface Site {
   readonly avenues: RegExp
   /** Gunung di cakrawala: [arah dari utara (°), jarak (km), tinggi di atas kampus (m), setengah lebar (km)]. */
   readonly peaks: ReadonlyArray<readonly [number, number, number, number]>
+  /**
+   * Gerbang, tugu dan penanda khas kampus yang tak tercatat sebagai gedung: `draw` menggambarnya ke petak
+   * peta (`tile` memberi petak untuk suatu titik, dalam meter), `clear` menandai tempat yang dibiarkan tanpa pohon.
+   */
+  readonly landmarks?: {
+    readonly draw: (tile: (x: number, y: number) => Drawing) => void
+    readonly clear: (x: number, y: number) => boolean
+  }
   /** Lambang di menu (SVG). */
   readonly emblem: string
 }

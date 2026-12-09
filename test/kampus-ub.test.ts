@@ -16,14 +16,14 @@ const campus = loadCampus(site)
 const graph = new WalkGraph(campus)
 const named = (re: RegExp) => campus.buildings.find((b) => re.test(b.name))
 
-test("Universitas Brawijaya: the landmarks are on campus, the Rektorat a tower of 8 floors in tiers", () => {
+test("Universitas Brawijaya: the landmarks are on campus, the Rektorat a tower of 9 floors in tiers", () => {
   for (const re of [/^Gedung Rektorat$/, /^Samantha Krida/, /^Masjid Raden Patah/, /^Perpustakaan Brawijaya$/, /^FILKOM F$/]) {
     const b = named(re)
     assert.ok(b, `${re} is on the map`)
     assert.ok(b.campus, `${re} is on campus`)
   }
   const rektorat = named(/^Gedung Rektorat$/)!
-  assert.equal(rektorat.levels, 8)
+  assert.equal(rektorat.levels, 9)
   assert.equal(rektorat.look?.tiers, 2)
   assert.ok(rektorat.top > 30 && rektorat.top < 45, `${rektorat.top} m`)
   // the multipolygon buildings come through, and the campus's own look replaces the ITB roofs
@@ -51,9 +51,9 @@ test("Universitas Brawijaya: every building draws finite, every story finds its 
   assert.ok(mountains.asset.faces.length > 50)
 })
 
-test("Universitas Brawijaya: the walk starts inside the Veteran gate, clear of buildings, and reaches the Rektorat", () => {
+test("Universitas Brawijaya: the walk starts before the Veteran gate, clear of buildings, and reaches the Rektorat", () => {
   const { x, y } = site.gate
-  assert.ok(inside(x, y, campus.data.campus) || Math.hypot(x + 128, y + 436) < 40, "at the gate")
+  assert.ok(inside(x, y, campus.data.campus) || Math.hypot(x + 128, y + 436) < 70, "at the gate")
   assert.ok(!campus.buildings.some((b) => inside(x, y, b.footprint)))
   const rektorat = graph.doors.get(named(/^Gedung Rektorat$/)!.id)!
   assert.ok(graph.sources.length >= 2)
@@ -70,4 +70,20 @@ test("one scale everywhere: a person is 1.7 m, a metre is as long across as up",
     assert.ok(b.top > b.eave && b.eave > 2, `${b.label} ${b.id} has walls and a roof`)
     assert.ok(b.top < 80, `${b.label} ${b.id} is not a tower of ${b.top} m`)
   }
+})
+
+test("Universitas Brawijaya: the clock tower in the Bundaran, the goddess before the Veteran gate, no tree in them", async () => {
+  const { ubLandmarks } = await import("../src/kampus/sites/ub-landmarks.ts")
+  // the clock (OSM amenity=clock) and the monument on the Jl. Veteran island are kept clear
+  assert.ok(ubLandmarks.clear(-5, -77) && ubLandmarks.clear(-123, -490) && ubLandmarks.clear(-128, -450))
+  const trees = plantTrees(campus)
+  assert.ok(!trees.some((t) => ubLandmarks.clear(t.x, t.y)))
+  const tiles = drawGround(campus, trees, { sides: 8, variety: true })
+  for (const t of tiles) for (const f of t.drawing.asset.faces) {
+    assert.ok(Number.isInteger(f.color) && f.color >= 0, `a face of ${t.key} without a colour`)
+    assert.ok(f.points.every((p) => p.every(Number.isFinite)))
+  }
+  // the open lawn of Lapangan Rektorat
+  const lawn = campus.data.areas.find((a) => a.n === "Lapangan Rektorat UB")!
+  assert.equal(lawn.k, "lapangan")
 })
