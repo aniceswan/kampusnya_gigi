@@ -1,0 +1,12 @@
+{
+  "name": "Tinta Brawijaya | Peta 3D Kampus UB",
+  "short_name": "Tinta Brawijaya",
+  "description": "Peta 3D kampus Universitas Brawijaya, Malang, dalam ukuran asli.",
+  "lang": "id",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#e4ebe6",
+  "theme_color": "#3d4943",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
