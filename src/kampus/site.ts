@@ -26,6 +26,8 @@ export interface Site {
   readonly looks: ReadonlyArray<readonly [RegExp, Look]>
   /** Rupa gedung kampus yang tak ada di `looks` (bila kampus itu punya gaya umum); tanpa ini dipakai gaya ITB. */
   readonly campusLook?: Look
+  /** Rupa gedung tanpa nama di OSM, menurut id-nya (dari foto jalanan). */
+  readonly lookById?: ReadonlyMap<number, Look>
   readonly story: BuildingInfo
   readonly info: ReadonlyArray<readonly [RegExp, BuildingInfo]>
   /** Pandangan awal peta. */

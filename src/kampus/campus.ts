@@ -72,7 +72,7 @@ export function styleOf(b: OsmBuilding, rect: Rect, fill: number, wings: Readonl
 
 function makeBuilding(b: OsmBuilding, site: Site): Building {
   const rect = rectOf(b.p), area = Math.abs(areaOf(b.p)), fill = area / (rect.length * rect.width)
-  let look = b.n ? lookIn(site.looks, b.n) : null
+  let look = (b.n ? lookIn(site.looks, b.n) : null) ?? site.lookById?.get(b.id) ?? null
   const parts = fill > 0.82 ? null : wingsOf(b.p, rect)
   let style = look?.style ?? styleOf(b, rect, fill, parts)
   const wings = parts ?? [rect]

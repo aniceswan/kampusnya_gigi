@@ -574,18 +574,46 @@ function rsgmFront(tile: (x: number, y: number) => Drawing) {
 }
 
 /**
- * The way from the Veteran gate to FKG: street lamps along it, and a blue campus sign at the turn east,
- * "FKG" and an arrow.
+ * The way from the Veteran gate to FKG (KartaView 2443382, June 2020). North from the gate: grey paving with a
+ * yellow line down the middle, short stone lanterns along its east kerb and a tall blue portal on the verge by
+ * the blue-roofed hall. Then east to FKG: street lamps on its north side, and a blue sign at the turn.
  */
 function wayToFkg(tile: (x: number, y: number) => Drawing) {
   for (let i = 0; i + 1 < toFkg.length; i++) {
     const [ax, ay] = toFkg[i]!, [bx, by] = toFkg[i + 1]!
     const len = Math.hypot(bx - ax, by - ay), tx = (bx - ax) / len, ty = (by - ay) / len
-    // on the left of the way going north, then on its left going east: the side away from the buildings
+    if (i === 0) {
+      // the yellow line, in pieces so each lies in its own tile
+      for (let s = 0; s < len; s += 6) {
+        const e = Math.min(len, s + 6), [sx, sy, ex, ey] = [ax + tx * s, ay + ty * s, ax + tx * e, ay + ty * e]
+        const d = tile((sx + ex) / 2, (sy + ey) / 2), w = 0.08
+        flat(d, [[sx - ty * w, sy + tx * w], [ex - ty * w, ey + tx * w], [ex + ty * w, ey - tx * w], [sx + ty * w, sy - tx * w]], 0.135, 0xe2b52c, 0)
+      }
+      // stone lanterns on the east kerb
+      for (let s = 6; s < len - 2; s += 7.5) lantern(tile, ax + tx * s + ty * 4, ay + ty * s - tx * 4)
+      continue
+    }
+    // north of the way going east: the side away from the buildings
     const ox = -ty * 4.2, oy = tx * 4.2
     for (let s = 8; s < len - 4; s += 16) lamp(tile, ax + tx * s + ox, ay + ty * s + oy)
   }
+  portal(tile, -113, -401)
   signFkg(tile, -106, -345, 0, -1)
+}
+
+/** A garden lantern of dark stone, a pale globe on top: the kind that lines the campus kerbs. */
+function lantern(tile: (x: number, y: number) => Drawing, x: number, y: number) {
+  const d = tile(x, y)
+  box(d, x - 0.22, x + 0.22, y - 0.22, y + 0.22, 0, 1.25, 0x55585c, 0.5)
+  box(d, x - 0.3, x + 0.3, y - 0.3, y + 0.3, 1.25, 1.38, 0x3f4245, 0.5)
+  d.ellipsoid(x / CELL_M, -y / CELL_M, 1.62 * PX, 0.2 / CELL_M, 0.2 / CELL_M, 0.22 * PX, 0xf1ead2, 0.5, undefined, 8)
+}
+
+/** The tall blue portal frame on the verge, facing along the way. */
+function portal(tile: (x: number, y: number) => Drawing, x: number, y: number) {
+  const d = tile(x, y), blue = 0x2c5fd0
+  for (const u of [-1.3, 1.3]) box(d, x + u - 0.18, x + u + 0.18, y - 0.18, y + 0.18, 0, 6.2, blue, 0.6)
+  box(d, x - 1.48, x + 1.48, y - 0.18, y + 0.18, 6.2, 6.55, blue, 0.6)
 }
 
 function lamp(tile: (x: number, y: number) => Drawing, x: number, y: number) {

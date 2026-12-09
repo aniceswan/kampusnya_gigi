@@ -1,6 +1,6 @@
 /** Universitas Brawijaya, Malang. */
 import { buildingInfo, campusStory } from "../data/ub/info.ts"
-import { campusLook, looks } from "../data/ub/looks.ts"
+import { campusLook, lookById, looks } from "../data/ub/looks.ts"
 import { OSM_CAMPUS } from "../data/ub/osm.ts"
 import type { Site } from "../site.ts"
 import { ubLandmarks } from "./ub-landmarks.ts"
@@ -17,6 +17,7 @@ export const site: Site = {
   osm: OSM_CAMPUS,
   looks,
   campusLook,
+  lookById,
   story: campusStory,
   info: buildingInfo,
   landmarks: ubLandmarks,

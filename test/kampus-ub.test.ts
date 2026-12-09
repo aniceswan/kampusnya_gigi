@@ -114,3 +114,10 @@ test("Universitas Brawijaya: the faculties after the Google Maps photos, the mus
   assert.equal(named(/^FT Dekanat$/)!.look?.tiers, 2)
   for (const re of [/^FT Mushola$/, /^FBiPK Mushola$/]) assert.equal(named(re)!.style, "tajug", `${re}`)
 })
+
+test("UB: the unnamed hall by the way in takes its look from the street photos, FKG A its two floors", () => {
+  const c = loadCampus(site)
+  const hall = c.buildings.find((b) => b.id === 395819953)
+  assert.equal(hall?.look?.roof, 0x2d58b0)
+  assert.equal(c.buildings.find((b) => b.name === "FKG A")?.levels, 2)
+})

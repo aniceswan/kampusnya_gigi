@@ -96,6 +96,8 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // FKG: the lecture building seven floors of terracotta frames round grey panels, a strip of blue glass up
   // the middle; the dental hospital (RSGM) a white box with a column of glass, flat-roofed
   [/^FKG Kuliah$/i, { style: "limas", levels: 7, wall: [0xc8683f, 0x9c4f30], floorBand: 0xd4d1ca, roof: 0x3f4144, photo: "mokalmakiljaya.com: Gedung FKG UB (2023)" }],
+  // FKG A on Jl. Veteran: two floors of white under a long dark-brown hipped roof (KartaView, June 2020)
+  [/^FKG A$/i, { style: "limas", levels: 2, wall: [0xf0eee8, 0xc6c3bb], roof: 0x4a3d35, floorBand: 0xc9c5bc, photo: "KartaView 2714906/569 (2020)" }],
   [/^FKG RSGM$/i, { style: "modern", levels: 8, wall: [0xeee8db, 0xc5bdac], glassStrip: true, photo: "kanal24.co.id: RSGM UB" }],
   // FIA: Gedung A four floors of cream with terracotta columns and a dark glass stair drum; Gedung B six
   // floors of pale grey over a dark granite base; the Gelanggang Prestasi (2021) a wall of blue-grey glass
@@ -132,3 +134,11 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   [/^UB Sport Center$/i, { style: "datar", levels: 3, wall: [0xd8d9da, 0xaeafb0], roof: 0x8d9094, photo: "malang.disway.id: UB Sport Center; satellite imagery" }],
   [/^Samantha Krida/i, { style: "limas", levels: 3, wall: [0xeeece6, 0xc6c3ba], roof: 0x4b4d52, tiers: 1, photo: "Universitas-Brawijaya-tampak-dari-atas.jpg" }]
 ]
+
+/**
+ * Buildings without a name in OSM, by id, from the street photos: the hall on the east of the way in from the
+ * Veteran gate, white under a blue metal roof (KartaView 2443382/194–197, June 2020).
+ */
+export const lookById: ReadonlyMap<number, Look> = new Map([
+  [395819953, { style: "limas", levels: 1, wall: [0xeef0f0, 0xc8ccd2], roof: 0x2d58b0, photo: "KartaView 2443382/196 (2020)" }]
+])
