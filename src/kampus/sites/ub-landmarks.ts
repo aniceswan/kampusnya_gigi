@@ -270,32 +270,56 @@ function loveUB(d: Drawing) {
 // ------------------------------------------------------------------ Tugu UB
 
 /**
- * Tugu UB, the "kubus UB" of the students: not a solid cube but the UB emblem's geometry in copper boxes,
- * a cube from most sides: an open frame round a smaller block set on its corner, on a low stone plinth.
+ * Tugu UB, the "kubus UB" of the students (Wikimedia Commons "05 270925 Universitas Brawijaya.jpg"): an
+ * openwork copper cube, its faces pierced in the shapes of the letters, balanced on one corner in a flared
+ * copper cup, on three white hexagonal steps over a hexagonal brick pier with the UB emblem on its faces.
  */
 function tugu(d: Drawing) {
   const { x, y } = kubus
-  const copper = 0xb26f43, dark = 0x8a5232, lit = 0xcc8c5c
-  flat(d, ring(x, y, 3.6, 16), 0.15, 0xd2cdc0, 1)
-  block(d, x, y, 4.2, 4.2, 0.15, 0.6, 0x55565a)
-  block(d, x, y, 3.6, 3.6, 0.6, 0.85, 0x6a6b6f)
-  const z0 = 0.85, s = 3, t = 0.38, h = s / 2
-  // the frame: four posts and the two square rings
-  for (const [ix, iy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
-    block(d, x + ix * (h - t / 2), y + iy * (h - t / 2), t, t, z0, z0 + s, copper, 0.8)
+  const copper = 0xb8714a, lit = 0xd0906a, dark = 0x8c5236, brick = 0xb4593b, stone = 0xeeebe3
+  flat(d, ring(x, y, 2.6, 16), 0.15, 0xd2cdc0, 1)
+  // the brick pier, its dark cap and the emblems: blue shields with a gold rim
+  drum(d, x, y, 1.15, 0.15, 1.35, brick, brick, 6, 0.8)
+  drum(d, x, y, 1.22, 1.35, 1.48, 0x2f3033, 0x3a3b3e, 6, 0.8)
+  for (let k = 0; k < 6; k++) {
+    const a = ((k + 0.5) / 6) * Math.PI * 2, r = 1.15 * Math.cos(Math.PI / 6) + 0.03
+    const cx = x + Math.cos(a) * r, cy = y + Math.sin(a) * r, tx = -Math.sin(a) * 0.22, ty = Math.cos(a) * 0.22
+    both(d, [P(cx - tx, cy - ty, 0.45), P(cx + tx, cy + ty, 0.45), P(cx + tx, cy + ty, 0.95), P(cx, cy, 1.05), P(cx - tx, cy - ty, 0.95)], 0x23407f, 0.6)
   }
-  for (const z of [z0, z0 + s - t]) {
-    box(d, x - h, x + h, y - h, y - h + t, z, z + t, dark, 0.8)
-    box(d, x - h, x + h, y + h - t, y + h, z, z + t, dark, 0.8)
-    box(d, x - h, x - h + t, y - h, y + h, z, z + t, dark, 0.8)
-    box(d, x + h - t, x + h, y - h, y + h, z, z + t, dark, 0.8)
+  // three white hexagonal steps, then the copper cup
+  drum(d, x, y, 0.95, 1.48, 1.66, stone, stone, 6, 0.8)
+  drum(d, x, y, 0.72, 1.66, 1.84, stone, stone, 6, 0.8)
+  drum(d, x, y, 0.5, 1.84, 2.04, stone, stone, 6, 0.8)
+  drum(d, x, y, 0.12, 2.04, 2.32, dark, dark, 8, 0.6)
+  drum(d, x, y, 0.24, 2.32, 2.42, copper, lit, 8, 0.6)
+  // the cube on its corner: the long diagonal upright
+  const a = 1.4, zc = 2.42 + (a * Math.sqrt(3)) / 2, yaw = 0.35
+  const e1 = [1 / Math.SQRT2, -1 / Math.SQRT2, 0], e2 = [1 / Math.sqrt(6), 1 / Math.sqrt(6), -2 / Math.sqrt(6)], e3 = [1, 1, 1].map((v) => v / Math.sqrt(3))
+  const at = (u: number, v: number, w: number) => {
+    const p = [u * a / 2, v * a / 2, w * a / 2]
+    const q1 = p[0]! * e1[0]! + p[1]! * e1[1]! + p[2]! * e1[2]!, q2 = p[0]! * e2[0]! + p[1]! * e2[1]! + p[2]! * e2[2]!
+    const q3 = p[0]! * e3[0]! + p[1]! * e3[1]! + p[2]! * e3[2]!
+    return P(x + q1 * Math.cos(yaw) - q2 * Math.sin(yaw), y + q1 * Math.sin(yaw) + q2 * Math.cos(yaw), zc + q3)
   }
-  // the block inside, turned 45 degrees and standing on a short stem
-  block(d, x, y, 0.4, 0.4, z0 + t, z0 + 0.8, dark, 0.6)
-  const r = 1.0, zc0 = z0 + 0.8, zc1 = z0 + 2.3
-  const corner = (k: number, z: number) => P(x + Math.cos((k * Math.PI) / 2) * r, y + Math.sin((k * Math.PI) / 2) * r, z)
-  for (let k = 0; k < 4; k++) both(d, [corner(k, zc0), corner(k + 1, zc0), corner(k + 1, zc1), corner(k, zc1)], k % 2 ? copper : lit, 0.8)
-  both(d, [0, 1, 2, 3].map((k) => corner(k, zc1)), lit, 0.8)
+  // each face a frame round the openings, with a bar across them like the strokes of U and B
+  const t = 0.28
+  for (const axis of [0, 1, 2]) {
+    for (const side of [-1, 1]) {
+      const pt = (s1: number, s2: number) => {
+        const c = [0, 0, 0]; c[axis] = side; c[(axis + 1) % 3] = s1; c[(axis + 2) % 3] = s2
+        return at(c[0]!, c[1]!, c[2]!)
+      }
+      const o = 1, i = 1 - t * 2
+      const shade = side > 0 ? lit : copper
+      const corners: ReadonlyArray<readonly [number, number]> = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+      for (let k = 0; k < 4; k++) {
+        const [a1, b1] = corners[k]!, [a2, b2] = corners[(k + 1) % 4]!
+        both(d, [pt(a1 * o, b1 * o), pt(a2 * o, b2 * o), pt(a2 * i, b2 * i), pt(a1 * i, b1 * i)], shade, 0.7)
+      }
+      const bar = axis === 1 ? 0.12 : -0.12
+      both(d, [pt(-i, bar - 0.13), pt(i, bar - 0.13), pt(i, bar + 0.13), pt(-i, bar + 0.13)], dark, 0.6)
+    }
+  }
 }
 
 // ------------------------------------------------------------------ Raden Wijaya

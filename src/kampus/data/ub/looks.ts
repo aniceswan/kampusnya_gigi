@@ -18,7 +18,7 @@ export const looks: ReadonlyArray<readonly [RegExp, Look]> = [
   // (skripsi "Studi Implementasi Konsep Green Building pada Gedung Rektorat UB"), a roof in tiers and a spire
   // white walls under dark brown tiles in tiers and an antenna mast (Google Maps photo from the roof of FIB
   // Gedung A, Nov 2019; "BundaranrektoratUB.jpg")
-  [/^Gedung Rektorat$/i, { style: "limas", levels: 9, wall: [0xf3f2ed, 0xc9c7c0], roof: 0x5b4a44, tiers: 3, spire: true, photo: "Google Maps: from FIB Gedung A (2019); BundaranrektoratUB.jpg" }],
+  [/^Gedung Rektorat$/i, { style: "limas", levels: 9, wall: [0xe3e5de, 0xb9bcb4], roof: 0x4f4a48, tiers: 3, spire: true, photo: "Wikimedia Commons: 06 and 08 270925 Universitas Brawijaya.jpg; Google Maps: from FIB Gedung A (2019)" }],
   [/^Gedung Rektorat (Lama|Junction)/i, { style: "limas", wall: cream, roof: slate, photo: "Universitas-Brawijaya-tampak-dari-atas.jpg" }],
   // orange brick in grey stone frames stepped like a candi, a dark tajug roof; its minaret is the brick tower
   // with the golden dome ("menara" style, Google Maps photo)
