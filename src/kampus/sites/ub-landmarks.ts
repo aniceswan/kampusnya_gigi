@@ -33,14 +33,18 @@ const veteran = { inLane: -132.8, outLane: -123.8, bar: -435.6, y0: -457, y1: -4
 const statue = { x: -123, y: -490 }
 /** The split brick gate before the canopy: the halves' inner faces either side of the road in. */
 const gapura = { x: -128, y: -465.5, half: 13 }
-/** The "I ♥ UB" sign on the eastern edge of Lapangan Rektorat, read from the Bundaran. */
-const love = { x: -34, y: -66 }
+/** The "I ♥ UB" sign at the western end of Lapangan Rektorat, south of the flagpole beyond the path,
+ * read from the lawn and the Bundaran (placed by a student of UB on the map). */
+const love = { x: -105, y: -70 }
+/** Tugu UB, the copper "cube", north of the flagpole beyond the same path (placed likewise). */
+const kubus = { x: -103, y: -51 }
 const candi = { x: -237, y: 559 }
 
 const clearings: ReadonlyArray<(x: number, y: number) => boolean> = [
   (x, y) => Math.hypot(x - bundaran.x, y - bundaran.y) < bundaran.r + 1,
   (x, y) => Math.hypot(x - rektoratFlag.x, y - rektoratFlag.y) < 3,
   (x, y) => Math.abs(x - love.x) < 4 && Math.abs(y - love.y) < 7,
+  (x, y) => Math.abs(x - kubus.x) < 4.5 && Math.abs(y - kubus.y) < 4.5,
   (x, y) => x > -149 && x < -106 && y > -472 && y < -430,
   (x, y) => Math.hypot(x - statue.x, y - statue.y) < 5,
   (x, y) => Math.hypot(x - candi.x, y - candi.y) < 5
@@ -58,6 +62,7 @@ export const ubLandmarks = {
     raja(tile(statue.x, statue.y))
     lettering(tile(bundaran.x, bundaran.y - 12))
     loveUB(tile(love.x, love.y))
+    tugu(tile(kubus.x, kubus.y))
     ketawanggede(tile(candi.x, candi.y))
   }
 }
@@ -238,8 +243,8 @@ function letter(d: Drawing, ch: string, x: number, y: number, tx: number, ty: nu
 
 /**
  * Tanda "I ♥ UB" berhuruf logam perak setinggi orang, hatinya cakram biru berlambang emas UB, di atas alas
- * abu rendah di rumput (foto Wikipedia "Universitas Brawijaya"); letaknya di tepi timur Lapangan Rektorat,
- * menghadap Bundaran dengan Rektorat beratap tumpang di belakangnya (perkiraan dari foto itu).
+ * abu rendah di rumput (foto Wikipedia "Universitas Brawijaya"); letaknya di ujung barat Lapangan Rektorat,
+ * di selatan tiang bendera, menghadap lapangan dan Bundaran.
  */
 function loveUB(d: Drawing) {
   const { x, y } = love
@@ -260,6 +265,37 @@ function loveUB(d: Drawing) {
   box(d, x - 0.15, x + 0.15, y - 1.5, y - 1.1, 0.35, 0.35 + h / 2 - 1.05, 0x8e8c86, 0.6)
   letter(d, "U", x, y + 0.75, tx, ty, 0.35, h, 0.42, 0.18, silver, shade)
   letter(d, "B", x, y + 2.85, tx, ty, 0.35, h, 0.42, 0.18, silver, shade)
+}
+
+// ------------------------------------------------------------------ Tugu UB
+
+/**
+ * Tugu UB, the "kubus UB" of the students: not a solid cube but the UB emblem's geometry in copper boxes,
+ * a cube from most sides: an open frame round a smaller block set on its corner, on a low stone plinth.
+ */
+function tugu(d: Drawing) {
+  const { x, y } = kubus
+  const copper = 0xb26f43, dark = 0x8a5232, lit = 0xcc8c5c
+  flat(d, ring(x, y, 3.6, 16), 0.15, 0xd2cdc0, 1)
+  block(d, x, y, 4.2, 4.2, 0.15, 0.6, 0x55565a)
+  block(d, x, y, 3.6, 3.6, 0.6, 0.85, 0x6a6b6f)
+  const z0 = 0.85, s = 3, t = 0.38, h = s / 2
+  // the frame: four posts and the two square rings
+  for (const [ix, iy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+    block(d, x + ix * (h - t / 2), y + iy * (h - t / 2), t, t, z0, z0 + s, copper, 0.8)
+  }
+  for (const z of [z0, z0 + s - t]) {
+    box(d, x - h, x + h, y - h, y - h + t, z, z + t, dark, 0.8)
+    box(d, x - h, x + h, y + h - t, y + h, z, z + t, dark, 0.8)
+    box(d, x - h, x - h + t, y - h, y + h, z, z + t, dark, 0.8)
+    box(d, x + h - t, x + h, y - h, y + h, z, z + t, dark, 0.8)
+  }
+  // the block inside, turned 45 degrees and standing on a short stem
+  block(d, x, y, 0.4, 0.4, z0 + t, z0 + 0.8, dark, 0.6)
+  const r = 1.0, zc0 = z0 + 0.8, zc1 = z0 + 2.3
+  const corner = (k: number, z: number) => P(x + Math.cos((k * Math.PI) / 2) * r, y + Math.sin((k * Math.PI) / 2) * r, z)
+  for (let k = 0; k < 4; k++) both(d, [corner(k, zc0), corner(k + 1, zc0), corner(k + 1, zc1), corner(k, zc1)], k % 2 ? copper : lit, 0.8)
+  both(d, [0, 1, 2, 3].map((k) => corner(k, zc1)), lit, 0.8)
 }
 
 // ------------------------------------------------------------------ Raden Wijaya

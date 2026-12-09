@@ -77,7 +77,9 @@ test("Universitas Brawijaya: the clock tower in the Bundaran, the goddess before
   // the clock (OSM amenity=clock) and the monument on the Jl. Veteran island are kept clear
   assert.ok(ubLandmarks.clear(-5, -77) && ubLandmarks.clear(-123, -490) && ubLandmarks.clear(-128, -450))
   // the "I ♥ UB" sign on the edge of Lapangan Rektorat
-  assert.ok(ubLandmarks.clear(-34, -66))
+  assert.ok(ubLandmarks.clear(-105, -70))
+  assert.ok(ubLandmarks.clear(-103, -51))
+  assert.ok(!ubLandmarks.clear(-34, -66))
   // the split brick gate either side of the road in, before the canopy
   assert.ok(ubLandmarks.clear(-143, -465.5) && ubLandmarks.clear(-113, -465.5))
   const trees = plantTrees(campus)
